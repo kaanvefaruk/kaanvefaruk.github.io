@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yaya Payı — Kaldırım Kültürü ve Kamusal Alan</title>
+  <meta name="description" content="İzmir'de kaldırım kültürünü belgeleyen dijital kaldırım atlası. Yakında yayında.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --asfalt: #161616;
+      --sari: #F2C230;
+      --turuncu: #D9622B;
+      --tas: #F2F1EC;
+      --tas2: #E7E5DE;
+      --beton: #8A8781;
+      --metin: #4D4B47;
+      --cizgi: #D2CFC7;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--tas);
+      color: var(--asfalt);
+      font-family: "Inter", Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Üst şerit ve menü */
+    .serit { height: 10px; background: var(--sari); }
+    header { padding: 20px 0; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .logo { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 20px; text-decoration: none; }
+    .logo span { display: inline-block; width: 12px; height: 12px; background: var(--sari); margin-right: 8px; border: 2px solid var(--asfalt); }
+    .rozet { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--beton); }
+
+    /* Giriş */
+    .hero { background: var(--asfalt); color: var(--tas); overflow: hidden; }
+    .hero .wrap { padding-top: 72px; padding-bottom: 0; }
+    .etiket { font-family: "Poppins", Arial, sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--beton); }
+    h1 {
+      font-family: "Poppins", Arial, sans-serif;
+      font-weight: 600;
+      font-size: clamp(44px, 9vw, 104px);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-top: 16px;
+    }
+    .slogan {
+      position: relative;
+      height: 1.4em;
+      margin-top: 20px;
+      font-family: "Poppins", Arial, sans-serif;
+      font-size: clamp(22px, 4vw, 36px);
+      color: var(--sari);
+      overflow: hidden;
+    }
+    .slogan span {
+      position: absolute;
+      left: 0; top: 0;
+      opacity: 0;
+      animation: slogan 16s infinite;
+    }
+    .slogan span:nth-child(1) { animation-delay: 0s; }
+    .slogan span:nth-child(2) { animation-delay: 4s; }
+    .slogan span:nth-child(3) { animation-delay: 8s; }
+    .slogan span:nth-child(4) { animation-delay: 12s; }
+    @keyframes slogan {
+      0% { opacity: 0; transform: translateY(100%); }
+      4%, 22% { opacity: 1; transform: translateY(0); }
+      26%, 100% { opacity: 0; transform: translateY(-100%); }
+    }
+    .hero p.aciklama { max-width: 560px; margin-top: 20px; font-size: 18px; color: #C9C6BE; }
+    .butonlar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn {
+      font-family: "Poppins", Arial, sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      padding: 14px 26px;
+      border-radius: 10px;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-sari { background: var(--sari); color: var(--asfalt); }
+    .btn-cerceve { border: 2px solid var(--tas); color: var(--tas); padding: 12px 24px; }
+
+    /* Kaldırım sahnesi */
+    .sahne { position: relative; height: 200px; margin-top: 56px; }
+    .sahne svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; }
+    .yaya { animation: yuru 18s linear infinite; }
+    .araba { animation: yuru 14s linear infinite; animation-delay: -6s; }
+    @keyframes yuru {
+      from { transform: translateX(-120px); }
+      to { transform: translateX(1240px); }
+    }
+    .bacak1 { transform-origin: 0 0; animation: adim 0.8s ease-in-out infinite alternate; }
+    .bacak2 { transform-origin: 0 0; animation: adim 0.8s ease-in-out infinite alternate-reverse; }
+    @keyframes adim { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+
+    /* Bölümler */
+    section.bolum { padding: 88px 0; }
+    h2 {
+      font-family: "Poppins", Arial, sans-serif;
+      font-weight: 600;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-top: 12px;
+    }
+    .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 40px; }
+    .kart { border-top: 3px solid var(--asfalt); padding-top: 20px; }
+    .kart svg { width: 56px; height: 56px; }
+    .kart h3 { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 22px; margin-top: 12px; }
+    .kart p { color: var(--metin); margin-top: 8px; }
+    .durum { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--tas2); }
+
+    .bant { background: var(--sari); }
+    .bant .wrap { padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+    .bant h2 { margin-top: 0; max-width: 640px; }
+    .btn-koyu { background: var(--asfalt); color: var(--tas); }
+
+    .temalar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+    .temalar span { font-size: 15px; padding: 8px 18px; border-radius: 999px; background: var(--tas2); }
+
+    footer { border-top: 1px solid var(--cizgi); padding: 28px 0; font-size: 14px; color: var(--beton); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .slogan span:first-child { opacity: 1; }
+      .yaya { transform: translateX(300px); }
+      .araba { transform: translateX(800px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="serit"></div>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="#"><span></span>Yaya Payı</a>
+      <p class="rozet">Yakında yayında</p>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="etiket">İzmir · Alsancak · Bostanlı · Bornova</p>
+      <h1>Kaldırım kimin?</h1>
+      <p class="slogan" aria-live="off">
+        <span>Kaldırım herkesin.</span>
+        <span>Bir adım yer bırak.</span>
+        <span>Sokağına yakından bak.</span>
+        <span>Hem masaya hem yayaya yer var.</span>
+      </p>
+      <p class="aciklama">Yaya Payı, İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital bir kaldırım atlası. Şu an sahadayız.</p>
+      <div class="butonlar">
+        <a class="btn btn-sari" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
+        <a class="btn btn-cerceve" href="#proje">Projeyi tanı</a>
+      </div>
+    </div>
+
+    <div class="sahne" aria-hidden="true">
+      <svg viewBox="0 0 1120 200" preserveAspectRatio="xMidYMax slice" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Yol ve kaldırım -->
+        <path d="M0 196 H1120" stroke="#F2F1EC" stroke-width="3"/>
+        <path d="M0 176 H1120" stroke="#F2F1EC" stroke-width="3"/>
+        <path d="M0 176 V196 M80 176 V196 M160 176 V196 M240 176 V196 M320 176 V196 M400 176 V196 M480 176 V196 M560 176 V196 M640 176 V196 M720 176 V196 M800 176 V196 M880 176 V196 M960 176 V196 M1040 176 V196 M1120 176 V196" stroke="#8A8781" stroke-width="2"/>
+        <!-- Kafe masası -->
+        <g stroke="#F2F1EC" stroke-width="3">
+          <ellipse cx="760" cy="120" rx="34" ry="7"/>
+          <path d="M760 127 V176 M742 176 H778"/>
+          <path d="M704 104 V176 M704 140 H726 V176"/>
+          <path d="M816 104 V176 M816 140 H794 V176"/>
+        </g>
+        <!-- Yürüyen yaya -->
+        <g class="yaya">
+          <g stroke="#F2F1EC" stroke-width="3">
+            <circle cx="40" cy="92" r="10"/>
+            <path d="M40 102 V140 M40 114 L26 132 M40 114 L54 130"/>
+            <g transform="translate(40 140)"><path class="bacak1" d="M0 0 L0 34"/></g>
+            <g transform="translate(40 140)"><path class="bacak2" d="M0 0 L0 34"/></g>
+          </g>
+        </g>
+        <!-- Bebek arabası -->
+        <g class="araba">
+          <g stroke="#F2C230" stroke-width="3">
+            <path d="M10 124 H66 L58 158 H18 Z M66 124 L80 104"/>
+            <circle cx="24" cy="166" r="9"/>
+            <circle cx="54" cy="166" r="9"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="bolum" id="proje">
+    <div class="wrap">
+      <p class="etiket">Neler geliyor?</p>
+      <h2>Üç farklı yoldan aynı sokak</h2>
+      <div class="kartlar">
+        <div class="kart">
+          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12 L20 6 L36 12 L50 6 V44 L36 50 L20 44 L6 50 Z M20 6 V44 M36 12 V50"/></svg>
+          <h3>Dijital atlas</h3>
+          <p>Seçili sokakların fotoğrafları, gözlemleri ve erişilebilirlik durumu bir harita üzerinde.</p>
+          <span class="durum">Hazırlanıyor</span>
+        </div>
+        <div class="kart">
+          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10 H26 Q28 10 28 14 V48 Q28 44 24 44 H8 Z M48 10 H30 Q28 10 28 14 V48 Q28 44 32 44 H48 Z"/></svg>
+          <h3>Bir Adım Yer</h3>
+          <p>Kaldırım kültürünü fotoğraf denemeleri ve sokaktan hikâyelerle anlatan dergi.</p>
+          <span class="durum">Hazırlanıyor</span>
+        </div>
+        <div class="kart">
+          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="34" height="28" rx="4"/><path d="M40 24 L50 18 V38 L40 32"/></svg>
+          <h3>Kısa belgesel</h3>
+          <p>Sokağın sesini ve hareketini taşıyan kısa bir belgesel video.</p>
+          <span class="durum">Planlanıyor</span>
+        </div>
+      </div>
+      <div class="temalar" aria-label="Temalar">
+        <span>Erişilebilirlik</span>
+        <span>Ticari kullanım</span>
+        <span>Sosyal yaşam</span>
+        <span>Mahalle kimliği</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bant">
+    <div class="wrap">
+      <h2>Kaldırımlar hakkında ne düşünüyorsun? 3 dakikanı ayır.</h2>
+      <a class="btn btn-koyu" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>Ömer Faruk Çolak &amp; Kaan Balcı · Yaşar Üniversitesi, Yeni Medya ve İletişim</p>
+      <p>NMED 4201 Bitirme Projesi</p>
+    </div>
+  </footer>
+</body>
+</html>
