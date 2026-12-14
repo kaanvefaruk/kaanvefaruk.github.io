@@ -1,0 +1,8 @@
+Beta sayfasindaki 3 konumun fotograflari bu klasorden okunur.
+Dosyalari .jpg olarak su adlarla bu klasore koy:
+
+alsancak-1.jpg  alsancak-2.jpg  alsancak-3.jpg
+bostanli-1.jpg  bostanli-2.jpg  bostanli-3.jpg
+bornova-1.jpg   bornova-2.jpg   bornova-3.jpg
+
+Oran 4:3 olursa en iyi gorunur. Dosya yoksa sayfada "Ornek fotograf" kutusu gorunur.
