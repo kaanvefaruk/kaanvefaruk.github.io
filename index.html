@@ -21,6 +21,8 @@
       --ikincil: #a1a1a6;
       --sari: #F2C230;                   /* yalnızca ana düğme ve "daralmış" durumu */
       --odak: #4aa3ff;
+      --a: .5; --bulanik: 14px; --parlak: .8; --buyut: 1.28;   /* cam ayarı bunları değiştirir */
+      --bos: rgba(255,255,255,.24);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
@@ -38,7 +40,7 @@
     .harita { position: fixed; inset: 0; overflow: hidden; background: var(--zemin); z-index: 0; }
     .harita svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .detay-kap { position: absolute; inset: 0; -webkit-clip-path: circle(0px at 50% 50%); clip-path: circle(0px at 50% 50%); }
-    #detay { transform: scale(1.28); will-change: transform; }
+    #detay { transform: scale(var(--buyut)); will-change: transform; }
     .c { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ciz 1.4s cubic-bezier(.4, 0, .2, 1) forwards; }
     @keyframes ciz { to { stroke-dashoffset: 0; } }
 
@@ -58,9 +60,9 @@
       will-change: transform;
     }
     .mercek.hazir { opacity: 1; }
-    /* Sıvı cam: kenarda parlama çizgisi (mercek ve anahtar ortak) */
-    .mercek::before, .anahtar::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    /* Sıvı cam: kenarda parlama çizgisi (mercek, anahtar ve cam ayarı ortak) */
+    .mercek::before, .anahtar::before, .camayar::before {
+      content: ""; opacity: var(--parlak); position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       padding: var(--kalin, 1.5px);
       background: conic-gradient(from -45deg, rgba(255,255,255,.95), rgba(255,255,255,.12) 18%, rgba(255,255,255,.04) 34%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.04) 66%, rgba(255,255,255,.12) 82%, rgba(255,255,255,.95));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -99,14 +101,30 @@
     a:focus-visible { outline: 3px solid var(--odak); outline-offset: 4px; }
     .not { margin-top: 24px; font-size: 13px; color: var(--ikincil); }
 
+    /* Cam ayarı */
+    .sag { display: flex; align-items: center; gap: 22px; }
+    .anahtar, .camayar {
+      background: rgba(44,44,46,var(--a));
+      -webkit-backdrop-filter: blur(var(--bulanik)) saturate(1.7); backdrop-filter: blur(var(--bulanik)) saturate(1.7);
+      box-shadow: 0 14px 36px rgba(0,0,0,.35);
+    }
+    .camayar { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: default; }
+    .camad { display: flex; align-items: center; gap: 6px; }
+    .camayar svg { width: 19px; height: 19px; flex: none; }
+    .camayar input{-webkit-appearance:none;appearance:none;width:116px;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+    .camayar input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,currentColor var(--dolu,50%),var(--bos) 0)}
+    .camayar input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,currentColor var(--dolu,50%),var(--bos) 0)}
+    .camayar input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-7.5px;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
+    .camayar input::-moz-range-thumb{width:30px;height:20px;border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
+    .camayar input:focus-visible{outline:0}
+    .camayar input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--odak);outline-offset:2px}
+    .camayar input:focus-visible::-moz-range-thumb{outline:3px solid var(--odak);outline-offset:2px}
+
     /* Durum anahtarı */
     .anahtar {
       position: fixed; z-index: 3; right: max(28px, 4vw); bottom: max(28px, 5vh);
       list-style: none; display: flex; gap: 18px;
       padding: 13px 20px; border-radius: 999px;
-      background: rgba(44,44,46,.5);
-      -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7);
-      box-shadow: 0 14px 36px rgba(0,0,0,.35);
       font-size: 13px; font-weight: 600; color: var(--metin);
     }
     .anahtar li { display: flex; align-items: center; gap: 6px; }
@@ -125,6 +143,7 @@
     /* Orta genişlikte anahtar metnin üstüne binmesin */
     @media (min-width: 701px) and (max-width: 1000px) { .anahtar { top: 78px; bottom: auto; } }
     @media (prefers-reduced-transparency: reduce) {
+      .camayar { display: none; }
       .anahtar { -webkit-backdrop-filter: none; backdrop-filter: none; background: #2c2c2e; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -147,7 +166,10 @@
 
   <header class="ust">
     <a class="logo" href="index.html"><img src="logo/isaret-koyu.svg" width="44" height="44" alt="Yaya Payı"></a>
-    <p class="bolgeler">İzmir · Alsancak · Bostanlı · Bornova</p>
+    <div class="sag">
+      <p class="bolgeler">İzmir · Alsancak · Bostanlı · Bornova</p>
+      <div class="camayar" id="camayar"><span class="camad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C15.5 7.3 18.5 10.7 18.5 14.3A6.5 6.5 0 0 1 5.5 14.3C5.5 10.7 8.5 7.3 12 3.2Z"/><path d="M9 14.6A3 3 0 0 0 11.6 17.4"/></svg>Cam</span><input id="camInp" type="range" min="0" max="100" step="1" value="50" aria-label="Cam efekti miktarı"></div>
+    </div>
   </header>
 
   <main class="metin">
@@ -161,7 +183,6 @@
     <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-5.5 -10H5.5A4.5 4.5 0 0 1 10 -5.5V5.5A4.5 4.5 0 0 1 5.5 10H-5.5A4.5 4.5 0 0 1 -10 5.5V-5.5A4.5 4.5 0 0 1 -5.5 -10Z" fill="#3F7D58" stroke="#3F7D58" stroke-width="0" stroke-linejoin="round"/><g transform="translate(-9 -9) scale(.73)"><circle cx="12.7" cy="4.2" r="2.3" fill="#fff"/><path d="M12.2 8.6L11 13.6L14 16.4L15 21M11 13.6L8.4 20.6M7.6 12.8L9.2 9.6L12.2 8.6L14.4 11.4L17 12.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Açık</li>
     <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -8.8L9.6 7.8H-9.6Z" fill="#F2C230" stroke="#F2C230" stroke-width="3" stroke-linejoin="round"/><path d="M-3.4 -1.4C-3.4 1 -1.9 1.2 -1.9 2.9S-3.4 4.8 -3.4 7.2M3.4 -1.4C3.4 1 1.9 1.2 1.9 2.9S3.4 4.8 3.4 7.2" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round"/></svg>Daralmış</li>
     <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-3.9 -9.5H3.9L9.5 -3.9V3.9L3.9 9.5H-3.9L-9.5 3.9V-3.9Z" fill="#D9622B" stroke="#D9622B" stroke-width="1" stroke-linejoin="round"/><path d="M-4.6 0H4.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Kapalı</li>
-    <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="none" stroke="#a1a1a6" stroke-width="2.4"/></svg>Gözlenmedi</li>
   </ul>
 
   <script>
@@ -191,12 +212,12 @@
       while (y < H + 60) { g = rr(14, 24); yolY.push(y + g / 2); var bh = rr(60, 115); sat.push([y + g, y + g + bh]); y += g + bh; }
       yolY.push(y + 10);
 
-      /* Durumlar: 0 açık, 1 daralmış, 2 kapalı, 3 gözlenmedi */
-      var durumSec = function () { var r = rnd(); return r < 0.48 ? 0 : r < 0.72 ? 1 : r < 0.86 ? 2 : 3; };
+      /* Durumlar: 0 açık, 1 daralmış, 2 kapalı */
+      var durumSec = function () { var r = rnd(); return r < 0.54 ? 0 : r < 0.82 ? 1 : 2; };
       var halka = function (cx, cy, r) { return 'M' + f(cx - r) + ' ' + f(cy) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 -' + 2 * r + ' 0'; };
 
-      var tabanYol = '', blokA = '', blokB = '', masa = '', beyaz = '';
-      var kenar = ['', '', '', ''], sek = ['', '', '', ''];
+      var tabanYol = '', blokA = '', blokB = '', masa = '', tabela = '';
+      var kenar = ['', '', ''];
 
       for (var i = 0; i < kol.length; i++) {
         for (var j = 0; j < sat.length; j++) {
@@ -215,13 +236,7 @@
             kenar[s] += 'M' + f(e[0]) + ' ' + f(e[1]) + 'L' + f(e[2]) + ' ' + f(e[3]);
             var mx = (e[0] + e[2]) / 2, my = (e[1] + e[3]) / 2;
             var isaret = rnd() < 0.22;
-            if (isaret) {                       // kenar ortasında beyaz daire içinde durum işareti
-              beyaz += halka(mx, my, 8.5);
-              if (s === 0) sek[0] += halka(mx, my, 4.4);
-              else if (s === 1) sek[1] += 'M' + f(mx) + ' ' + f(my - 5.8) + 'L' + f(mx + 5.8) + ' ' + f(my) + 'L' + f(mx) + ' ' + f(my + 5.8) + 'L' + f(mx - 5.8) + ' ' + f(my) + 'Z';
-              else if (s === 2) sek[2] += 'M' + f(mx - 4) + ' ' + f(my - 4) + 'h8v8h-8z';
-              else sek[3] += halka(mx, my, 4);
-            }
+            if (isaret) tabela += '<use href="#tabela' + s + '" x="' + f(mx) + '" y="' + f(my) + '"/>';   // kenar ortasında durum tabelası
             if ((s === 1 || s === 2) && rnd() < 0.75) {   // daralmış / kapalı kenarlarda masa daireleri
               var n = 1 + Math.floor(rnd() * 3);
               for (var q = 0; q < n; q++) {
@@ -252,8 +267,17 @@
         '<g fill="none" stroke="#2c2c2f" stroke-width="1.4" stroke-linejoin="round">' + tabanYol +
         '<path class="c" pathLength="1" d="' + kiyi + '" style="animation-delay:.2s"/></g>';
 
+      /* Tabelalar alttaki anahtardan alınır; altlarına beyaz çerçeve eklenir */
+      var tanim = '';
+      document.querySelectorAll('.anahtar svg').forEach(function (s, i) {
+        var c = s.querySelector('path').cloneNode();
+        c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', +c.getAttribute('stroke-width') + 3.2);
+        tanim += '<g id="tabela' + i + '"><g transform="scale(.82)">' + c.outerHTML + s.innerHTML + '</g></g>';
+      });
+
       /* 2) Detay katman: yollar, bloklar, kaldırımlar, işaretler, deniz */
       document.getElementById('detay').innerHTML =
+        '<defs>' + tanim + '</defs>' +
         '<rect width="' + W + '" height="' + H + '" fill="#2f2f33"/>' +
         '<path d="' + dikey + yatay + '" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="9 9" opacity=".16"/>' +
         '<path d="' + blokA + '" fill="#66666b"/><path d="' + blokB + '" fill="#5c5c61"/>' +
@@ -264,14 +288,9 @@
           '<path d="' + kenar[0] + '" stroke="#3F7D58"/>' +
           '<path d="' + kenar[1] + '" stroke="#F2C230"/>' +
           '<path d="' + kenar[2] + '" stroke="#D9622B"/>' +
-          '<path d="' + kenar[3] + '" stroke="#8A8781" stroke-linecap="butt" stroke-dasharray="5 5"/>' +
         '</g>' +
         '<path d="' + masa + '" fill="#29292c" stroke="#c7c7cc" stroke-width="1.2"/>' +
-        '<path d="' + beyaz + '" fill="#ffffff"/>' +
-        '<path d="' + sek[0] + '" fill="#3F7D58"/>' +
-        '<path d="' + sek[1] + '" fill="#F2C230" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<path d="' + sek[2] + '" fill="#D9622B"/>' +
-        '<path d="' + sek[3] + '" fill="none" stroke="#8A8781" stroke-width="1.8"/>';
+        tabela;
 
       /* Mercek */
       var kap = document.getElementById('detayKap');
@@ -321,7 +340,8 @@
       }
       function uyan() { if (!raf && !document.hidden) { onceki = performance.now(); raf = requestAnimationFrame(adim); } }
 
-      function takip(e) { tx = e.clientX; ty = e.clientY; sonEtkilesim = performance.now(); uyan(); }
+      function takip(e) { if (e.target.closest && e.target.closest('.camayar')) return;   /* ayar yapılırken mercek yerinde kalsın, etkisi görünsün */
+        tx = e.clientX; ty = e.clientY; sonEtkilesim = performance.now(); uyan(); }
       window.addEventListener('pointermove', takip, { passive: true });
       window.addEventListener('pointerdown', takip, { passive: true });
       window.addEventListener('resize', function () { olc(); uyan(); });
@@ -335,13 +355,20 @@
          backdrop-filter içinde SVG filtresini yalnızca Chromium destekler; diğer tarayıcılarda CSS'teki bulanık cam kalır. */
       var camKirilir = !!(navigator.userAgentData && navigator.userAgentData.brands.some(function (b) { return b.brand === 'Chromium'; })) &&
         !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-      function cam(el, ayar) {            /* ayar: kenar (px), guc (px), css (ek filtreler), renk (renk saçılması) */
+      function cam(el, ayar) {            /* ayar: kenar (px), guc (px), bulanik (px), renk (renk saçılması) */
         if (!el || !camKirilir) return;
         var NS = 'http://www.w3.org/2000/svg', id = 'cam-' + (cam.n = (cam.n || 0) + 1), sonW = 0, sonH = 0;
         var svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.setAttribute('aria-hidden', 'true');
         svg.style.cssText = 'position:absolute;pointer-events:none';
         document.body.appendChild(svg);
+        var surum = 0;
+        function yaz() {                     /* kırılma gücü ve bulanıklık cam ayarından gelir; mercek haritası yeniden çizilmez */
+          var fl = svg.querySelector('filter'); if (!fl || !sonW) return;
+          svg.querySelectorAll('feDisplacementMap').forEach(function (e, i) { e.setAttribute('scale', 2 * ayar.guc * (1 - i * (ayar.renk || 0)) * cam.guc); });
+          fl.id = id + '-' + (++surum);       /* yeni ad: tarayıcı filtreyi yeniden okur */
+          el.style.backdropFilter = 'url(#' + fl.id + ')' + (ayar.bulanik ? ' blur(' + ayar.bulanik * cam.bulanik + 'px) saturate(1.7)' : '');
+        }
         function kur() {
           var w = el.offsetWidth, h = el.offsetHeight;
           if (!w || !h || (w === sonW && h === sonH)) return;
@@ -373,14 +400,39 @@
             : kay(ayar.guc, 'k');
           svg.innerHTML = '<filter id="' + id + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '" color-interpolation-filters="sRGB">' +
             '<feImage href="' + tuval.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="harita"/>' + ic + '</filter>';
-          el.style.backdropFilter = 'url(#' + id + ')' + (ayar.css ? ' ' + ayar.css : '');
+          yaz();
         }
         kur();
         new ResizeObserver(kur).observe(el);
+      cam.hep.push(yaz);
       }
 
+      cam.hep = []; cam.guc = cam.bulanik = 1;
       cam(halkaEl, { kenar: 46, guc: 34, renk: 0.09 });
-      cam(document.querySelector('.anahtar'), { kenar: 16, guc: 20, css: 'blur(8px) saturate(1.7)' });
+      cam(document.querySelector('.anahtar'), { kenar: 16, guc: 20, bulanik: 8 });
+      cam(document.getElementById('camayar'), { kenar: 14, guc: 16, bulanik: 8 });
+
+      /* Cam ayarı: 0 buzlu ve neredeyse dolu, 50 varsayılan, 100 berrak ve güçlü kırılma. İki sayfa aynı değeri paylaşır. */
+      var camInp = document.getElementById('camInp'), camRaf = 0;
+      function ara(v, a, b, c) { return v < 50 ? a + (b - a) * v / 50 : b + (c - b) * (v - 50) / 50; }
+      function camUygula() {
+        camRaf = 0;
+        var v = +camInp.value, k = document.documentElement.style;
+        cam.guc = ara(v, 0, 1, 1.9); cam.bulanik = ara(v, 1.8, 1, .3);
+        k.setProperty('--a', ara(v, .96, .5, .12)); k.setProperty('--bulanik', 14 * cam.bulanik + 'px'); k.setProperty('--buyut', ara(v, 1, 1.28, 1.6));
+        k.setProperty('--parlak', ara(v, .35, .8, 1));
+        camInp.style.setProperty('--dolu', v + '%');
+        camInp.setAttribute('aria-valuetext', 'Yüzde ' + v);
+        cam.hep.forEach(function (f) { f(); });
+      }
+      function camOku() { var v = null; try { v = localStorage.getItem('yp-cam'); } catch (e) {} camInp.value = v === null || isNaN(v) ? 50 : v; camUygula(); }
+      camInp.addEventListener('input', function () {
+        try { localStorage.setItem('yp-cam', camInp.value); } catch (e) {}
+        if (!camRaf) camRaf = requestAnimationFrame(camUygula);
+      });
+      window.addEventListener('pageshow', function (e) { if (e.persisted) camOku(); });      /* geri tuşuyla dönünce */
+      window.addEventListener('storage', function (e) { if (e.key === 'yp-cam') camOku(); });
+      camOku();
     })();
   </script>
 </body>
