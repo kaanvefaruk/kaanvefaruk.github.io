@@ -6,6 +6,9 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#111111">
   <title>Yaya Payı — Kaldırım Kültürü ve Kamusal Alan</title>
+  <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="logo/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
   <meta name="description" content="İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital kaldırım atlası.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,8 +74,8 @@
       display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding: max(18px, env(safe-area-inset-top)) max(28px, 3vw) 0;
     }
-    .logo { display: inline-flex; align-items: center; gap: 10px; font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 20px; text-decoration: none; color: var(--metin); }
-    .logo i { width: 14px; height: 14px; background: var(--sari); display: block; }
+    .logo { display: block; flex: none; }
+    .logo img { display: block; width: 178px; height: 36px; }
     .bolgeler { font-size: 13px; color: var(--gri); letter-spacing: .04em; }
 
     /* Metin bloğu */
@@ -143,7 +146,7 @@
   <div class="mercek" id="mercek" aria-hidden="true"></div>
 
   <header class="ust">
-    <a class="logo" href="index.html"><i></i>Yaya Payı</a>
+    <a class="logo" href="index.html"><img src="logo/yatay-koyu.svg" width="178" height="36" alt="Yaya Payı"></a>
     <p class="bolgeler">İzmir · Alsancak · Bostanlı · Bornova</p>
   </header>
 
