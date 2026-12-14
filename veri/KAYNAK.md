@@ -5,16 +5,20 @@ Derleme tarihi: 14 Aralık 2026. 30 ilçe, 26.253 sokak, cadde ve bulvar.
 | Dosya | İçerik |
 | --- | --- |
 | `sokaklar.json` | Arama listesi: ilçeler, mahalleler, mahalle mahalle sokak adları. `~` ile başlayan adın konumu yaklaşıktır. |
-| `yol/<ilçe>.json` | Sokakların konumu, arama listesiyle aynı sırada. Kodlama: Encoded Polyline, 5 basamak. `!` ile başlayan kayıt tek noktadır. |
-| `sinir.json` | 30 ilçenin sınırı, `sokaklar.json` içindeki ilçe sırasıyla. 90 metreye kadar sadeleştirildi, harita gösterimi içindir. |
+| `yol/<ilçe>.json` | Sokakların konumu, arama listesiyle aynı sırada. Kodlama: Encoded Polyline, 5 basamak. `!` ile başlayan kayıt tek noktadır. Dizinin son öğesi uzun sokakların nerede bölündüğünü tutar: `ad` kavşak adları, `p` sokak sırasına göre her parça için çizgi sayısı, uzunluk (metre), baş ve son. |
+| `sinir.json` | 30 ilçenin sınırı, `sokaklar.json` içindeki ilçe sırasıyla. Kaynak çizgiden en çok 2 metre ayrılır, adalar dahildir. Harita gösterimi içindir, resmî sınır belgesi değildir. |
 
 ## Kaynaklar
 
-- **OpenStreetMap** (13 Aralık 2026): 20 binden fazla sokağın adı ve çizgisi, sokakları ilçe ve mahalleye ayıran sınırlar. © OpenStreetMap katkıda bulunanlar, ODbL 1.0.
+- **OpenStreetMap** (13 Aralık 2026): 20 binden fazla sokağın adı ve çizgisi, sokakları ilçe ve mahalleye ayıran sınırlar, ilçe sınırlarının kıyı çizgisi ve adaları. © OpenStreetMap katkıda bulunanlar, ODbL 1.0.
 - **Overture Maps, Places** (2026-11-18): haritada adı olmayan sokakların yeri, açık adres kayıtlarından bulundu. CDLA Permissive 2.0.
-- **İzmir Büyükşehir Belediyesi Açık Veri Portalı**: ilçe sınırları (İzmir Şehir Haritası), kurum adresleri, değişen yol adları, mahallelere göre yol sayıları. İzmir Büyükşehir Belediyesi Açık Veri Lisansı.
+- **İzmir Büyükşehir Belediyesi Açık Veri Portalı**: ilçelerin kara sınırları (İzmir Şehir Haritası), kurum adresleri, değişen yol adları, mahallelere göre yol sayıları. İzmir Büyükşehir Belediyesi Açık Veri Lisansı.
 
 Bu klasördeki derlenmiş veri de ODbL 1.0 ile paylaşılır.
+
+## Uzun sokakların parçaları
+
+300 metreden uzun 4.796 sokak, kavşaktan kavşağa 22.196 parçaya bölündü. Kesim yeri, adı bilinen başka bir sokakla kesiştiği noktadır; parçalar 100 metreden kısa tutulmamaya çalışılır, en kısası 60 metredir (ortanca uzunluk 172 metre). İki kavşağın arası 400 metreden uzunsa arası eşit bölünür. Karşılıklı iki şerit tek parça sayılır. Çizgisi bilinmeyen sokaklar bölünmez.
 
 ## Sınırlar
 
