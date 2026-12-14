@@ -88,7 +88,6 @@
     }
     .btn:hover { transform: translateY(-2px); }
     .btn-sari { background: var(--sari); color: var(--asfalt); }
-    .btn-cerceve { border: 2px solid var(--tas); color: var(--tas); padding: 12px 24px; }
 
     /* Kaldırım sahnesi */
     .sahne { position: relative; height: 200px; margin-top: auto; }
@@ -100,31 +99,6 @@
     .gecis.efekt { overflow-x: clip; }
     .gecis.efekt .hero { position: sticky; top: var(--ust); z-index: 1; will-change: transform, opacity; }
     .gecis.efekt .atlas { opacity: 0; transform: scale(0.9); transform-origin: 50% 0; pointer-events: none; will-change: transform, opacity; }
-    /* Bölümler */
-    section.bolum { padding: 88px 0; scroll-margin-top: var(--ust); }
-    h2 {
-      font-family: "Poppins", Arial, sans-serif;
-      font-weight: 600;
-      font-size: clamp(30px, 5vw, 48px);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-top: 12px;
-    }
-    .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 40px; }
-    .kart { border-top: 3px solid var(--asfalt); padding-top: 20px; }
-    .kart svg { width: 56px; height: 56px; }
-    .kart h3 { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 22px; margin-top: 12px; }
-    .kart p { color: var(--metin); margin-top: 8px; }
-    .durum { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--tas2); }
-
-    .bant { background: var(--sari); }
-    .bant .wrap { padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
-    .bant h2 { margin-top: 0; max-width: 640px; }
-    .btn-koyu { background: var(--asfalt); color: var(--tas); }
-
-    .temalar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-    .temalar span { font-size: 15px; padding: 8px 18px; border-radius: 999px; background: var(--tas2); }
-
     footer { border-top: 1px solid var(--cizgi); padding: 28px 0; font-size: 14px; color: var(--beton); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
@@ -158,7 +132,6 @@
       <p class="aciklama">Yaya Payı, İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital bir kaldırım atlası. Şu an sahadayız.</p>
       <div class="butonlar">
         <a class="btn btn-sari" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
-        <a class="btn btn-cerceve" href="#proje">Projeyi tanı</a>
       </div>
     </div>
 
@@ -192,40 +165,6 @@
     <iframe id="atlas-cerceve" src="beta/?gom=1" title="İzmir kaldırım atlası: Alsancak, Bostanlı ve Bornova haritası" loading="lazy"></iframe>
   </section>
   </div>
-
-  <section class="bolum" id="proje">
-    <div class="wrap">
-      <p class="etiket">Neler geliyor?</p>
-      <h2>İki farklı yoldan aynı sokak</h2>
-      <div class="kartlar">
-        <div class="kart">
-          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12 L20 6 L36 12 L50 6 V44 L36 50 L20 44 L6 50 Z M20 6 V44 M36 12 V50"/></svg>
-          <h3>Dijital atlas</h3>
-          <p>Seçili sokakların fotoğrafları, gözlemleri ve erişilebilirlik durumu bir harita üzerinde.</p>
-          <span class="durum">Hazırlanıyor</span>
-        </div>
-        <div class="kart">
-          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10 H26 Q28 10 28 14 V48 Q28 44 24 44 H8 Z M48 10 H30 Q28 10 28 14 V48 Q28 44 32 44 H48 Z"/></svg>
-          <h3>Bir Adım Yer</h3>
-          <p>Kaldırım kültürünü fotoğraf denemeleri ve sokaktan hikâyelerle anlatan dergi.</p>
-          <span class="durum">Hazırlanıyor</span>
-        </div>
-      </div>
-      <div class="temalar" aria-label="Temalar">
-        <span>Erişilebilirlik</span>
-        <span>Ticari kullanım</span>
-        <span>Sosyal yaşam</span>
-        <span>Mahalle kimliği</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="bant">
-    <div class="wrap">
-      <h2>Kaldırımlar hakkında ne düşünüyorsun? 3 dakikanı ayır.</h2>
-      <a class="btn btn-koyu" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
-    </div>
-  </section>
 
   <footer>
     <div class="wrap">
@@ -432,7 +371,7 @@
         hero.style.visibility = ho > 0 ? 'visible' : 'hidden';
         atlas.style.opacity = q.toFixed(3);
         atlas.style.transform = q >= 1 ? 'none' : 'scale(' + (0.9 + q * 0.1).toFixed(4) + ')';
-        atlas.style.pointerEvents = q < 0.5 ? 'none' : '';
+        atlas.style.pointerEvents = q < 0.5 ? 'none' : 'auto';   // '' olsa CSS'teki none geri gelir, harita tıklanmaz
         if ((ho > 0) !== heroGor) {
           heroGor = ho > 0;
           document.dispatchEvent(new CustomEvent('hero-gorunur', { detail: heroGor }));
