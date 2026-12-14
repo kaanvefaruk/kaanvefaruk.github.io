@@ -1,8 +1,9 @@
-Beta sayfasindaki 3 konumun fotograflari bu klasorden okunur.
-Dosyalari .jpg olarak su adlarla bu klasore koy:
+Beta sayfasindaki 18 ornek kesmin fotograflari bu klasorden okunur.
+Her kesim icin 1 fotograf. Dosyalari .jpg olarak su adlarla bu klasore koy:
 
-alsancak-1.jpg  alsancak-2.jpg  alsancak-3.jpg
-bostanli-1.jpg  bostanli-2.jpg  bostanli-3.jpg
-bornova-1.jpg   bornova-2.jpg   bornova-3.jpg
+alsancak-1.jpg  alsancak-2.jpg  alsancak-3.jpg  alsancak-4.jpg  alsancak-5.jpg  alsancak-6.jpg
+bostanli-1.jpg  bostanli-2.jpg  bostanli-3.jpg  bostanli-4.jpg  bostanli-5.jpg  bostanli-6.jpg
+bornova-1.jpg  bornova-2.jpg  bornova-3.jpg  bornova-4.jpg  bornova-5.jpg  bornova-6.jpg
 
 Oran 4:3 olursa en iyi gorunur. Dosya yoksa sayfada "Ornek fotograf" kutusu gorunur.
+Alsancak 1 = Alsancak bolgesindeki Ornek Sokak 1, vb.

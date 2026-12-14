@@ -13,14 +13,14 @@
 <style>
 /* VOICE: sade, sokak tabelası gibi net; bir ürün maketi
    IDEA: belediye kaldırım planı + yol işaretleri
-   PICTURE: gerçek İzmir haritası (harita / uydu), üç örnek konum işaretli
+   PICTURE: gerçek İzmir haritası (harita / uydu), üç bölge işaretli; bölge seçince o bölgenin örnek kesimleri
    COLOUR and TYPE: asfalt, yol çizgisi sarısı, uyarı turuncusu, kaldırım taşı; Poppins + Inter
-   LAYOUT: üst çubuk, solda harita, sağda kayıt paneli; telefonda harita üstte panel altta */
+   LAYOUT: üst çubuk, bölge düğmeleri, filtreler, solda harita, sağda panel; telefonda harita üstte panel altta */
 :root{color-scheme:light;
 --bg:#F2F1EC;--ink:#161616;--soft:#4D4B47;--muted:#6B6963;--card:#FBFAF6;--line:#D2CFC7;--block:#E2DFD7;--road:#E7E5DE;
 --sari:#F2C230;--turuncu:#D9622B;--yesil:#3F7D58;--gri:#8A8781}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:20px}
@@ -28,15 +28,25 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .geri{font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:6px 14px}
 .geri:hover{background:var(--sari);border-color:var(--sari)}
 .geri:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
+.bolgeler{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
+.bolgeler .fh,.chips .fh{font-size:13px;color:var(--muted);margin-right:4px}
+.bb{font:600 16px Poppins,Arial,sans-serif;min-height:48px;padding:8px 24px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.bb:hover,.bb[aria-pressed=true]{background:var(--sari)}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
 .chip{font:600 14px Inter,Arial,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,.zb:focus-visible,.close:focus-visible,.th:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100vh - 140px);min-height:560px}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip:focus-visible,.zb:focus-visible,.close:focus-visible,.bb:focus-visible,.bk:focus-visible,.it:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:560px}
 .mapwrap{position:relative;overflow:hidden;background:var(--road)}
 #map{position:absolute;inset:0;width:100%;height:100%;background:var(--road);font-family:Inter,Arial,sans-serif}
 .leaflet-container a{color:#0b5cad}
 .leaflet-marker-icon:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px;border-radius:50%}
+.bpill{background:none;border:0}
+.bpill:focus-visible{outline:0}
+.bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px Poppins,Arial,sans-serif;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;border:2px solid var(--sari);cursor:pointer}
+.bpill:hover .pill,.bpill:focus-visible .pill{background:var(--sari);color:var(--ink);border-color:var(--ink)}
+.bpill:focus-visible .pill{outline:3px solid var(--turuncu);outline-offset:3px}
 .zoom{z-index:1000;position:absolute;right:16px;top:16px;display:flex;flex-direction:column;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
 .zb{width:44px;height:44px;border:0;background:var(--card);color:var(--ink);font:600 22px Poppins,Arial,sans-serif;cursor:pointer}
 .zb+.zb{border-top:1.5px solid var(--line)}
@@ -45,10 +55,6 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .kat button+button{border-left:1.5px solid var(--line)}
 .kat button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .kat button:focus-visible{outline:3px solid var(--turuncu);outline-offset:-3px}
-.git{z-index:1000;position:absolute;left:16px;top:16px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 270px)}
-.git button{font:600 14px Poppins,Arial,sans-serif;min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
-.git button:hover{background:var(--sari);border-color:var(--sari)}
-.git button:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
 .legend{z-index:1000;position:absolute;left:16px;bottom:28px;display:flex;flex-wrap:wrap;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px}
 .legend span{display:flex;align-items:center;gap:6px}
 .panel{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--bg);overflow-y:auto}
@@ -56,10 +62,6 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .empty h2{font-size:24px;line-height:1.15;margin-bottom:8px;color:var(--ink)}
 .photo{position:relative;overflow:hidden;aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--block) 0 14px,var(--card) 14px 28px);border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.th{position:relative;overflow:hidden;aspect-ratio:4/3;padding:0;border:2px solid var(--line);border-radius:8px;background:repeating-linear-gradient(135deg,var(--block) 0 8px,var(--card) 8px 16px);color:var(--muted);font:600 13px Inter,Arial,sans-serif;cursor:pointer}
-.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.th[aria-pressed=true]{border-color:var(--ink)}
 .st{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-size:14px;padding:6px 14px;border-radius:999px;background:var(--block)}
@@ -74,12 +76,22 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .dl dt{color:var(--soft)}
 .dl dd{margin:0;font-weight:600;text-align:right}
 .close{align-self:flex-start;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Poppins,Arial,sans-serif;cursor:pointer}
+.bl{display:flex;flex-direction:column;gap:8px}
+.bk{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.bk strong{font-family:Poppins,Arial,sans-serif;font-size:17px}
+.bk span{display:block;font-size:14px;color:var(--soft)}
+.bk:hover,.it:hover{background:var(--sari)}
+.liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.it small{color:var(--soft);font-size:13px}
+.it.dim{opacity:.4}
 .mk{background:none;border:0}
 .mk svg{display:block;overflow:visible;cursor:pointer}
 .mk.sel .ring{stroke:var(--ink);stroke-width:4}
 .mk.dim{opacity:.25}
 .hayali{display:inline-block;align-self:flex-start;font:600 12px Poppins,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--turuncu);color:#161616}
-@media(max-width:860px){.main{grid-template-columns:1fr;height:auto}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.git{max-width:calc(100% - 92px);top:16px;gap:6px}.git button{font-size:13px;padding:6px 10px}.kat{left:16px;right:auto;top:68px}.zoom{top:16px}.legend{bottom:46px}}
+@media(min-width:861px){body{height:100vh;min-height:680px}.main{min-height:0}}
+@media(max-width:860px){.main{grid-template-columns:1fr;flex:none}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.kat{left:16px;right:auto;top:16px}.legend{bottom:46px}.bolgeler .fh{flex-basis:100%;margin:0}.bb{flex:1 1 28%;padding:8px 6px}}
 @media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none!important}}
 </style>
 </head>
@@ -88,20 +100,20 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
   <div class="logo"><i></i>Yaya Payı</div>
   <a class="geri" href="../">← Ana sayfaya dön</a>
 </header>
+<nav class="bolgeler" aria-label="Bölgeler" id="bolgeler"></nav>
 <nav class="chips" aria-label="Filtreler" id="chips"></nav>
 <div class="main">
   <div class="mapwrap" id="wrap">
-    <div id="map" role="region" aria-label="İzmir haritası: Alsancak, Bostanlı ve Bornova"></div>
+    <div id="map" role="region" aria-label="İzmir haritası: Alsancak, Bostanlı ve Bornova bölgeleri"></div>
     <div class="zoom">
       <button class="zb" id="zin" aria-label="Yakınlaştır">+</button>
       <button class="zb" id="zout" aria-label="Uzaklaştır">−</button>
-      <button class="zb" id="zreset" aria-label="Haritayı sıfırla" style="font-size:16px">⤢</button>
+      <button class="zb" id="zreset" aria-label="Tüm İzmir görünümüne dön" style="font-size:16px">⤢</button>
     </div>
     <div class="kat" id="kat" role="group" aria-label="Harita katmanı">
       <button type="button" data-k="harita" aria-pressed="true">Harita</button>
       <button type="button" data-k="uydu" aria-pressed="false">Uydu</button>
     </div>
-    <div class="git" id="git" role="group" aria-label="Konuma git"></div>
     <div class="legend" id="legend"></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
@@ -125,21 +137,37 @@ const icon=k=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="cur
 const TEMA=['Erişilebilirlik','Ticari kullanım','Sosyal yaşam','Mahalle kimliği'];
 const LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
 
-// Üç örnek konum. Konumlar (yaklaşık) gerçek mahalle merkezleri; durum, engel, ölçü ve fotoğraflar HAYALİ örnektir.
-// Fotoğraflar beta/foto/ klasöründen okunur. Dosya yoksa yer tutucu görünür.
+// Üç çalışma bölgesi. Konumlar yaklaşık gerçek merkezlerdir.
+const B=[
+ {id:'alsancak',ad:'Alsancak',ilce:'Konak',lat:38.4340,lng:27.1430,aciklama:'Konak ilçesinde, İzmir Körfezi kıyısında. Kent merkezine yakın.'},
+ {id:'bostanli',ad:'Bostanlı',ilce:'Karşıyaka',lat:38.4580,lng:27.0990,aciklama:'Karşıyaka ilçesinde, körfezin kuzey kıyısında. Bostanlı vapur iskelesi buradadır.'},
+ {id:'bornova',ad:'Bornova',ilce:'Bornova',lat:38.4665,lng:27.2185,aciklama:'Kent merkezinin kuzeydoğusunda bir ilçe. Ege Üniversitesi buradadır.'}];
+const bul=id=>B.find(b=>b.id===id);
+const YAR=950; // bölge dairesinin yarıçapı (m)
+// Her bölgede 6 HAYALİ örnek kesim. Durum, engel, ölçü ve fotoğraflar arayüzü göstermek içindir; gerçek veri değildir.
+const kayit=(b,n,dlat,dlng,st,tema,engel,kim,zemin,rampa,dok)=>({id:`${b.id}-${n}`,b:b.id,lat:b.lat+dlat,lng:b.lng+dlng,sokak:`Örnek Sokak ${n}`,st,tema,engel,kim,
+ olcu:[['Tekerlekli sandalye geçişi',{acik:'Rahat',dar:'Zor',kapali:'Geçilemiyor'}[st]],['Kaldırım genişliği',{acik:'Yeterli',dar:'Daralmış',kapali:'Tıkalı'}[st]],['Rampa',rampa],['Dokunsal yüzey',dok],['Zemin',zemin]],
+ foto:`foto/${b.id}-${n}.jpg`});
+const [A1,B1,C1]=B;
 const K=[
- {id:101,lat:38.4340,lng:27.1430,ad:'Alsancak',kesim:'Örnek kaldırım kesimi',st:'dar',tema:'Ticari kullanım',
-  engel:['masa','arac'],kim:['tekerlekli','bebek'],
-  olcu:[['Tekerlekli sandalye geçişi','Zor'],['Kaldırım genişliği','Daralmış'],['Rampa','Var, eğimi yüksek'],['Dokunsal yüzey','Yok'],['Zemin','Yer yer bozuk']],
-  foto:['alsancak-1.jpg','alsancak-2.jpg','alsancak-3.jpg']},
- {id:102,lat:38.4580,lng:27.0990,ad:'Bostanlı',kesim:'Örnek kaldırım kesimi',st:'acik',tema:'Mahalle kimliği',
-  engel:[],kim:[],
-  olcu:[['Tekerlekli sandalye geçişi','Rahat'],['Kaldırım genişliği','Yeterli'],['Rampa','Var, uygun eğimli'],['Dokunsal yüzey','Var'],['Zemin','Düzgün']],
-  foto:['bostanli-1.jpg','bostanli-2.jpg','bostanli-3.jpg']},
- {id:103,lat:38.4665,lng:27.2185,ad:'Bornova',kesim:'Örnek kaldırım kesimi',st:'kapali',tema:'Erişilebilirlik',
-  engel:['arac','zemin'],kim:['yaya','tekerlekli','bebek'],
-  olcu:[['Tekerlekli sandalye geçişi','Geçilemiyor'],['Kaldırım genişliği','Tıkalı'],['Rampa','Yok'],['Dokunsal yüzey','Yok'],['Zemin','Bozuk']],
-  foto:['bornova-1.jpg','bornova-2.jpg','bornova-3.jpg']}];
+ kayit(A1,1,.0032,-.0025,'dar','Ticari kullanım',['masa'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
+ kayit(A1,2,.0011,.0034,'kapali','Erişilebilirlik',['arac'],['yaya','tekerlekli','bebek'],'Yer yer bozuk','Yok','Yok'),
+ kayit(A1,3,-.0018,.0011,'dar','Ticari kullanım',['masa','arac'],['tekerlekli'],'Düzgün','Var','Var'),
+ kayit(A1,4,-.0002,-.0038,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(A1,5,-.0040,.0042,'dar','Erişilebilirlik',['zemin'],['tekerlekli','yaya'],'Bozuk','Eksik','Yok'),
+ kayit(A1,6,.0026,.0009,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli','bebek'],'Düzgün','Yok','Yok'),
+ kayit(B1,1,.0030,.0020,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli'],'Bozuk','Yok','Yok'),
+ kayit(B1,2,.0008,-.0036,'dar','Ticari kullanım',['masa'],['bebek','tekerlekli'],'Düzgün','Var','Yok'),
+ kayit(B1,3,-.0021,.0007,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var, eğimi yüksek','Var'),
+ kayit(B1,4,.0004,.0041,'acik','Mahalle kimliği',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(B1,5,-.0036,-.0021,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli','bebek'],'Düzgün','Yok','Yok'),
+ kayit(B1,6,.0034,-.0030,'dar','Erişilebilirlik',['zemin','arac'],['tekerlekli','yaya'],'Bozuk','Eksik','Yok'),
+ kayit(C1,1,.0029,-.0033,'dar','Erişilebilirlik',['arac'],['tekerlekli','yaya'],'Düzgün','Eksik','Yok'),
+ kayit(C1,2,.0006,.0031,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli','bebek'],'Bozuk','Yok','Yok'),
+ kayit(C1,3,-.0024,-.0006,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var','Yok'),
+ kayit(C1,4,.0002,-.0041,'acik','Mahalle kimliği',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(C1,5,-.0038,.0038,'dar','Ticari kullanım',['masa','arac'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
+ kayit(C1,6,.0036,.0014,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli'],'Yer yer bozuk','Yok','Yok')];
 
 // Harita katmanları
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,80 +179,97 @@ const uydu=L.layerGroup([
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]);
 harita.addTo(map);
-const SINIR=[[38.41,27.07],[38.49,27.25]];
+const SINIR=[[38.41,27.06],[38.49,27.25]];
 map.fitBounds(SINIR);
 map.setMaxBounds([[38.20,26.80],[38.70,27.55]]);
 const katman=L.layerGroup().addTo(map);
 
 const kat=document.getElementById('kat');
 kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- const u=b.dataset.k==='uydu';
- if(u){map.removeLayer(harita);uydu.addTo(map)}else{map.removeLayer(uydu);harita.addTo(map)}
+ if(b.dataset.k==='uydu'){map.removeLayer(harita);uydu.addTo(map)}else{map.removeLayer(uydu);harita.addTo(map)}
  kat.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
-// İşaretler
-let secili=null,fSt=null,fTema=null;
-const draw=()=>{katman.clearLayers();
- K.forEach(k=>{
-  const dim=(fSt&&k.st!==fSt)||(fTema&&k.tema!==fTema);
-  const html=`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle class="ring" r="20" fill="#FBFAF6" stroke="#D2CFC7" stroke-width="2"/>${shape(k.st,11)}</svg>`;
-  const m=L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${dim?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${k.ad}: ${ST[k.st].ad} (hayali örnek)`,alt:k.ad});
-  m.on('click',()=>goster(k.id));katman.addLayer(m)})};
+// Durum
+let bolge=null,secili=null,fSt=null,fTema=null;
+const sönük=k=>(fSt&&k.st!==fSt)||(fTema&&k.tema!==fTema);
 
-// Sağ panel
+// Haritadaki öğeler: bölge daireleri, bölge etiketleri, seçili bölgenin 6 kesimi
+const draw=()=>{katman.clearLayers();
+ B.forEach(b=>{const act=bolge===b.id;
+  L.circle([b.lat,b.lng],{radius:YAR,color:'#161616',weight:act?3:2,dashArray:act?null:'6 8',fillColor:'#F2C230',fillOpacity:act?.08:.16,interactive:false}).addTo(katman);
+  if(!act)L.marker([b.lat,b.lng],{icon:L.divIcon({className:'bpill',html:`<span class="pill">${b.ad}</span>`,iconSize:[0,0]}),keyboard:true,title:`${b.ad} bölgesine git`,alt:b.ad}).on('click',()=>secBolge(b.id)).addTo(katman)});
+ if(bolge)K.filter(k=>k.b===bolge).forEach(k=>{
+  const html=`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle class="ring" r="20" fill="#FBFAF6" stroke="#D2CFC7" stroke-width="2"/>${shape(k.st,11)}</svg>`;
+  L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${sönük(k)?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${bul(k.b).ad}, ${k.sokak}: ${ST[k.st].ad} (hayali örnek)`,alt:k.sokak}).on('click',()=>goster(k.id)).addTo(katman)})};
+
+// Üst satırlar
+const bolgelerEl=document.getElementById('bolgeler');
+const bolgelerHtml=()=>`<span class="fh">Bölge seç:</span>`+B.map(b=>`<button class="bb" type="button" data-b="${b.id}" aria-pressed="${bolge===b.id}">${b.ad}</button>`).join('');
+const chips=document.getElementById('chips');
+const chipHtml=()=>`<span class="fh">${bolge?'Filtrele:':'Filtrele (önce bir bölge seç):'}</span>`+[...Object.entries(ST).filter(([k])=>k!=='yok').map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}"${bolge?'':' disabled'}>${v.ad}</button>`),
+ ...TEMA.map(t=>`<button class="chip" data-tema="${t}" aria-pressed="${fTema===t}"${bolge?'':' disabled'}>${t}</button>`)].join('');
+const yenileUst=()=>{bolgelerEl.innerHTML=bolgelerHtml();chips.innerHTML=chipHtml()};
+
+// Paneller
 const panel=document.getElementById('panel');
-const bos=()=>{panel.innerHTML=`<div class="empty"><h2>Bir konuma dokun</h2><p>Haritada üç örnek konum var: Alsancak, Bostanlı ve Bornova. Birine dokununca erişilebilirlik bilgisi ve fotoğrafları burada açılır. Haritayı kaydırabilir, yakınlaştırabilir, sağ üstten uydu görüntüsüne geçebilirsin.</p></div>
+const say=l=>[['dar','daralmış'],['kapali','kapalı'],['acik','açık']].map(([s,a])=>[l.filter(k=>k.st===s).length,a]).filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}`).join(' · ');
+const rozet=svg=>`<svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true">${svg}</svg>`;
+const tumPanel=()=>{panel.innerHTML=`<div class="empty"><h2>Bir bölge seç</h2><p>Haritada İzmir'in üç çalışma bölgesi işaretli. Üstteki bir bölge düğmesine ya da haritadaki bölge etiketine bas: harita o bölgeye yaklaşır ve oradaki daralmış veya kapalı kaldırım kesimleri görünür.</p></div>
+ <div class="bl">${B.map(b=>`<button class="bk" type="button" data-b="${b.id}"><strong>${b.ad}</strong><span>${b.aciklama}</span></button>`).join('')}</div>
  <span class="hayali">Hayali örnek veri</span>
- <p class="lbl">Konumlar gerçektir, ama durum, engel ve fotoğraflar arayüzü göstermek için hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`};
-const foto=(k,i)=>`foto/${k.foto[i]}`;
-const goster=id=>{const k=K.find(x=>x.id===id);if(!k)return;secili=id;draw();
- panel.innerHTML=`<button class="close" id="kapat">← Haritaya dön</button>
+ <p class="lbl">Bölgeler gerçektir, ama bölgelerdeki kesimlerin durumu ve fotoğrafları arayüzü göstermek için hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`;panel.scrollTop=0};
+const bolgePanel=()=>{const b=bul(bolge),l=K.filter(k=>k.b===bolge);
+ panel.innerHTML=`<button class="close" id="geriT" type="button">← Tüm bölgeler</button>
+ <div><p class="lbl">${b.ilce}</p><h2>${b.ad}</h2></div>
+ <p style="margin:0;color:var(--soft)">${b.aciklama}</p>
  <span class="hayali">Hayali örnek veri</span>
- <div>
-  <div class="photo" id="gbig"><span id="gph">Örnek fotoğraf 1 / ${k.foto.length}</span><img id="gimg" src="${foto(k,0)}" alt="${k.ad}, örnek fotoğraf 1"></div>
-  <div class="thumbs">${k.foto.map((f,i)=>`<button class="th" type="button" data-i="${i}" aria-pressed="${i===0}" aria-label="Fotoğraf ${i+1}"><span>${i+1}</span><img src="${foto(k,i)}" alt=""></button>`).join('')}</div>
- </div>
- <div><p class="lbl">Çalışma mahallesi</p><h2>${k.ad}</h2><p class="lbl">${k.kesim}</p></div>
- <span class="st"><svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true">${shape(k.st,11)}</svg>${ST[k.st].ad}</span>
- <div><h3>Erişilebilirlik</h3><dl class="dl">${k.olcu.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
+ <div><h3>${l.length} örnek kesim</h3><p class="lbl">${say(l)}</p>
+ <ul class="liste">${l.map(k=>`<li><button class="it${sönük(k)?' dim':''}" type="button" data-id="${k.id}">${rozet(shape(k.st,11))}<span><strong>${k.sokak}</strong><br><small>${ST[k.st].ad} · ${k.tema}</small></span></button></li>`).join('')}</ul></div>
+ <p class="lbl">Kesimlerin durumu ve fotoğrafları hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`;panel.scrollTop=0};
+const detayPanel=k=>{const b=bul(k.b);
+ panel.innerHTML=`<button class="close" id="geriB" type="button">← ${b.ad}</button>
+ <span class="hayali">Hayali örnek veri</span>
+ <div class="photo"><span>Örnek fotoğraf</span><img id="gimg" src="${k.foto}" alt="${b.ad}, ${k.sokak}, örnek fotoğraf"></div>
+ <div><p class="lbl">${b.ad} · ${b.ilce}</p><h2>${k.sokak}</h2></div>
+ <span class="st">${rozet(shape(k.st,11))}${ST[k.st].ad}</span>
+ <div><h3>Erişilebilirlik</h3><dl class="dl">${k.olcu.map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
  ${k.engel.length?`<div><p class="lbl">Engel</p><div class="row">${k.engel.map(icon).join('')}</div></div>`:''}
  ${k.kim.length?`<div><p class="lbl">Kim zorlanıyor</p><div class="row">${k.kim.map(icon).join('')}</div></div>`:`<div><p class="lbl">Kim zorlanıyor</p><p style="margin:0;font-size:14px;color:var(--soft)">Bu örnekte zorlanan yok.</p></div>`}
  <div class="row"><span class="tag">${k.tema}</span></div>
  <p style="margin:0;color:var(--soft)">${LOREM}</p>
- <p class="lbl">Gözlem tarihi: gg.aa.yyyy · Fotoğraf ve bilgiler hayali örnektir.</p>`;
- panel.scrollTop=0;
- document.getElementById('kapat').onclick=()=>{secili=null;draw();bos();map.fitBounds(SINIR)};
- map.setView([k.lat,k.lng],15)};
-// Fotoğraf galerisi: küçük resme tıkla, büyük resim değişsin; dosya yoksa yer tutucu kalır
-panel.addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;
- const k=K.find(x=>x.id===secili);if(!k)return;const i=+b.dataset.i;
- panel.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===b));
- const img=document.getElementById('gimg');img.style.visibility='hidden';img.alt=`${k.ad}, örnek fotoğraf ${i+1}`;img.src=foto(k,i);
- document.getElementById('gph').textContent=`Örnek fotoğraf ${i+1} / ${k.foto.length}`});
+ <p class="lbl">Gözlem tarihi: gg.aa.yyyy · Fotoğraf ve bilgiler hayali örnektir.</p>`;panel.scrollTop=0};
+
+// Gezinme
+const tumBolgeler=()=>{bolge=null;secili=null;yenileUst();draw();tumPanel();map.fitBounds(SINIR)};
+const secBolge=id=>{if(!bul(id))return;bolge=id;secili=null;yenileUst();draw();bolgePanel();
+ const b=bul(id);map.fitBounds(L.latLng(b.lat,b.lng).toBounds(YAR*2+300),{maxZoom:16,padding:[16,16]})};
+const goster=id=>{const k=K.find(x=>x.id===id);if(!k)return;
+ if(bolge!==k.b){bolge=k.b;yenileUst()}
+ secili=id;draw();detayPanel(k);map.setView([k.lat,k.lng],17)};
+
+// Olaylar
+bolgelerEl.addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
+ if(bolge===b.dataset.b)tumBolgeler();else secBolge(b.dataset.b);
+ const f=bolgelerEl.querySelector(`[data-b="${b.dataset.b}"]`);if(f)f.focus()});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;
+ if(b.dataset.st)fSt=fSt===b.dataset.st?null:b.dataset.st;else fTema=fTema===b.dataset.tema?null:b.dataset.tema;
+ chips.innerHTML=chipHtml();draw();if(bolge&&!secili)bolgePanel();
+ const f=b.dataset.st?chips.querySelector(`[data-st="${b.dataset.st}"]`):chips.querySelector(`[data-tema="${b.dataset.tema}"]`);if(f)f.focus()});
+panel.addEventListener('click',e=>{
+ const bk=e.target.closest('.bk');if(bk)return secBolge(bk.dataset.b);
+ const it=e.target.closest('.it');if(it)return goster(it.dataset.id);
+ if(e.target.closest('#geriT'))return tumBolgeler();
+ if(e.target.closest('#geriB')){secili=null;draw();bolgePanel();const b=bul(bolge);map.fitBounds(L.latLng(b.lat,b.lng).toBounds(YAR*2+300),{maxZoom:16,padding:[16,16]})}});
+// Fotoğraf varsa görünür, yoksa yer tutucu kalır
 panel.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='visible'},true);
 panel.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 
-// Filtreler
-const chips=document.getElementById('chips');
-const chipHtml=()=>[...Object.entries(ST).map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}">${v.ad}</button>`),
- ...TEMA.map(t=>`<button class="chip" data-tema="${t}" aria-pressed="${fTema===t}">${t}</button>`)].join('');
-chips.innerHTML=chipHtml();
-chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
- if(b.dataset.st)fSt=fSt===b.dataset.st?null:b.dataset.st;else fTema=fTema===b.dataset.tema?null:b.dataset.tema;
- chips.innerHTML=chipHtml();draw();
- const f=b.dataset.st?chips.querySelector(`[data-st="${b.dataset.st}"]`):chips.querySelector(`[data-tema="${b.dataset.tema}"]`);if(f)f.focus()});
 document.getElementById('legend').innerHTML=Object.entries(ST).map(([k,v])=>`<span><svg width="22" height="22" viewBox="-14 -14 28 28" aria-hidden="true">${shape(k,9)}</svg>${v.ad}</span>`).join('');
-
-// Konuma git
-document.getElementById('git').innerHTML=K.map(m=>`<button type="button" data-id="${m.id}">${m.ad}</button>`).join('');
-document.getElementById('git').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goster(+b.dataset.id)});
-
-// Yakınlaştırma düğmeleri
 document.getElementById('zin').onclick=()=>map.zoomIn();
 document.getElementById('zout').onclick=()=>map.zoomOut();
-document.getElementById('zreset').onclick=()=>map.fitBounds(SINIR);
+document.getElementById('zreset').onclick=()=>tumBolgeler();
 
-draw();bos();
+yenileUst();draw();tumPanel();
 }
 </script>
 </body>
