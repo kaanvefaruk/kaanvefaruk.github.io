@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Yaya Payı Atlası (Beta)</title>
+<script>if(/[?&]gom(=|&|$)/.test(location.search))document.documentElement.classList.add('gom')</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +128,10 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .yor .ya{display:flex;gap:8px;flex-wrap:wrap}
 .benim{font:600 11px Poppins,Arial,sans-serif;padding:2px 8px;border-radius:6px;background:var(--ink);color:#fff;margin-right:6px}
 @media(min-width:861px){body{height:100vh;min-height:680px}.main{min-height:0}}
+/* Ana sayfaya gömülü mod (?gom): üst çubuk gizli; telefonda harita yüksekliği sabit px (iframe yüksekliği içeriğe uyar, vh döngü yapardı) */
+html.gom .top{display:none}
+@media(min-width:861px){html.gom body{min-height:560px}}
+@media(max-width:860px){html.gom .mapwrap{height:480px}}
 @media(max-width:860px){.main{grid-template-columns:1fr;flex:none}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.kat{left:16px;right:auto;top:16px}.legend{bottom:46px}}
 @media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none!important}}
 </style>
@@ -247,7 +252,9 @@ const dizi=x=>Array.isArray(x)?x:[];
 
 // Harita katmanları
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:10,maxZoom:19});
+const GOM=document.documentElement.classList.contains('gom');
+// Gömülü modda tekerlek sayfayı kaydırır, telefonda tek parmak sayfayı kaydırır (harita +/− düğmeleri, çift dokunma ve iki parmakla yakınlaşır)
+const map=L.map('map',{scrollWheelZoom:!GOM,dragging:!(GOM&&L.Browser.mobile),zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:10,maxZoom:19});
 // Retina ekranda bir üst seviyeden karo istenir (net görüntü). Karolar 19'a kadar var, o yüzden retina'da 18'den sonra büyütülür, harita boşalmaz.
 const KT={keepBuffer:4,updateWhenIdle:false,maxZoom:20,maxNativeZoom:window.devicePixelRatio>1?18:19,detectRetina:true};
 const harita=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Harita: Esri, HERE, Garmin, OpenStreetMap katkıda bulunanlar'});
@@ -436,6 +443,7 @@ document.getElementById('legend').innerHTML=Object.entries(ST).map(([k,v])=>`<sp
 document.getElementById('zin').onclick=()=>map.zoomIn();
 document.getElementById('zout').onclick=()=>map.zoomOut();
 document.getElementById('zreset').onclick=()=>tumBolgeler();
+if(GOM&&parent!==window){const yolla=()=>parent.postMessage({yp:'yuk',h:Math.ceil(document.body.offsetHeight)},'*');new ResizeObserver(yolla).observe(document.body);addEventListener('load',yolla);yolla()}
 
 yenileUst();draw();tumPanel();
 }
