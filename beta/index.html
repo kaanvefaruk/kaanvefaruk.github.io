@@ -28,15 +28,12 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .geri{font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:6px 14px}
 .geri:hover{background:var(--sari);border-color:var(--sari)}
 .geri:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
-.bolgeler{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
-.bolgeler .fh,.chips .fh{font-size:13px;color:var(--muted);margin-right:4px}
-.bb{font:600 16px Poppins,Arial,sans-serif;min-height:48px;padding:8px 24px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
-.bb:hover,.bb[aria-pressed=true]{background:var(--sari)}
+.chips .fh{font-size:13px;color:var(--muted);margin-right:4px}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
 .chip{font:600 14px Inter,Arial,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip:disabled{opacity:.45;cursor:not-allowed}
-.chip:focus-visible,.zb:focus-visible,.close:focus-visible,.bb:focus-visible,.bk:focus-visible,.it:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.chip:focus-visible,.zb:focus-visible,.close:focus-visible,.bk:focus-visible,.it:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:560px}
 .mapwrap{position:relative;overflow:hidden;background:var(--road)}
 #map{position:absolute;inset:0;width:100%;height:100%;background:var(--road);font-family:Inter,Arial,sans-serif}
@@ -130,7 +127,7 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .yor .ya{display:flex;gap:8px;flex-wrap:wrap}
 .benim{font:600 11px Poppins,Arial,sans-serif;padding:2px 8px;border-radius:6px;background:var(--ink);color:#fff;margin-right:6px}
 @media(min-width:861px){body{height:100vh;min-height:680px}.main{min-height:0}}
-@media(max-width:860px){.main{grid-template-columns:1fr;flex:none}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.kat{left:16px;right:auto;top:16px}.legend{bottom:46px}.bolgeler .fh{flex-basis:100%;margin:0}.bb{flex:1 1 28%;padding:8px 6px}}
+@media(max-width:860px){.main{grid-template-columns:1fr;flex:none}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.kat{left:16px;right:auto;top:16px}.legend{bottom:46px}}
 @media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none!important}}
 </style>
 </head>
@@ -139,7 +136,6 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
   <div class="logo"><i></i>Yaya Payı</div>
   <a class="geri" href="../">← Ana sayfaya dön</a>
 </header>
-<nav class="bolgeler" aria-label="Bölgeler" id="bolgeler"></nav>
 <nav class="chips" aria-label="Filtreler" id="chips"></nav>
 <div class="main">
   <div class="mapwrap" id="wrap">
@@ -283,18 +279,16 @@ const draw=()=>{katman.clearLayers();
   L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${sönük(k)?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${bul(k.b).ad}, ${k.sokak}: ${ST[k.st].ad} (hayali örnek)`,alt:k.sokak}).on('click',()=>goster(k.id)).addTo(katman)})};
 
 // Üst satırlar
-const bolgelerEl=document.getElementById('bolgeler');
-const bolgelerHtml=()=>`<span class="fh">Bölge seç:</span>`+B.map(b=>`<button class="bb" type="button" data-b="${b.id}" aria-pressed="${bolge===b.id}">${b.ad}</button>`).join('');
 const chips=document.getElementById('chips');
 const chipHtml=()=>`<span class="fh">${bolge?'Filtrele:':'Filtrele (önce bir bölge seç):'}</span>`+[...Object.entries(ST).map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}"${bolge?'':' disabled'}>${v.ad}</button>`),
  ...TEMA.map(t=>`<button class="chip" data-tema="${t}" aria-pressed="${fTema===t}"${bolge?'':' disabled'}>${t}</button>`)].join('');
-const yenileUst=()=>{bolgelerEl.innerHTML=bolgelerHtml();chips.innerHTML=chipHtml()};
+const yenileUst=()=>{chips.innerHTML=chipHtml()};
 
 // Paneller
 const panel=document.getElementById('panel');
 const say=l=>[['dar','daralmış'],['kapali','kapalı'],['acik','açık']].map(([s,a])=>[l.filter(k=>k.st===s).length,a]).filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}`).join(' · ');
 const rozet=svg=>`<svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true">${svg}</svg>`;
-const tumPanel=()=>{panel.innerHTML=`<div class="empty"><h2>Bir bölge seç</h2><p>Haritada İzmir'in üç çalışma bölgesi işaretli. Üstteki bir bölge düğmesine ya da haritadaki bölge etiketine bas: harita o bölgeye yaklaşır ve oradaki daralmış veya kapalı kaldırım kesimleri görünür.</p></div>
+const tumPanel=()=>{panel.innerHTML=`<div class="empty"><h2>Bir bölge seç</h2><p>Haritada İzmir'in üç çalışma bölgesi işaretli. Aşağıdaki bölge kartlarından birine ya da haritadaki bölge etiketine bas: harita o bölgeye yaklaşır ve oradaki daralmış veya kapalı kaldırım kesimleri görünür.</p></div>
  <div class="bl">${B.map(b=>`<button class="bk" type="button" data-b="${b.id}"><strong>${b.ad}</strong><span>${b.aciklama}</span></button>`).join('')}</div>
  <span class="hayali">Hayali örnek veri</span>
  <p class="lbl">Bölgeler gerçektir, ama bölgelerdeki kesimlerin durumu ve fotoğrafları arayüzü göstermek için hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`;panel.scrollTop=0};
@@ -385,9 +379,6 @@ const goster=id=>{const k=K.find(x=>x.id===id);if(!k)return;
  secili=id;draw();detayPanel(k);map.setView([k.lat,k.lng],17)};
 
 // Olaylar
-bolgelerEl.addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
- if(bolge===b.dataset.b)tumBolgeler();else secBolge(b.dataset.b);
- const f=bolgelerEl.querySelector(`[data-b="${b.dataset.b}"]`);if(f)f.focus()});
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;
  if(b.dataset.st)fSt=fSt===b.dataset.st?null:b.dataset.st;else fTema=fTema===b.dataset.tema?null:b.dataset.tema;
  chips.innerHTML=chipHtml();draw();if(bolge&&!secili)bolgePanel();
