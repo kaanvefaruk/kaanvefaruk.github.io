@@ -19,7 +19,6 @@
       --metin: #4D4B47;
       --cizgi: #D2CFC7;
     }
-    :root { --ust: 82px; }   /* sabit üst şeridin yüksekliği, betik gerçek değeri yazar */
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -31,17 +30,19 @@
     a { color: inherit; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    /* Üst şerit ve menü (kaydırırken sabit kalır) */
-    .ust { position: sticky; top: 0; z-index: 30; background: var(--tas); }
+    /* Üst şerit ve menü */
     .serit { height: 10px; background: var(--sari); }
     header { padding: 20px 0; }
     header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .logo { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 20px; text-decoration: none; }
     .logo span { display: inline-block; width: 12px; height: 12px; background: var(--sari); margin-right: 8px; border: 2px solid var(--asfalt); }
+    .beta { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.02em; text-decoration: none; background: var(--sari); color: var(--asfalt); padding: 6px 16px; border-radius: 10px; transition: transform 0.15s ease; }
+    .beta:hover { transform: translateY(-2px); }
+    .beta:focus-visible { outline: 3px solid var(--turuncu); outline-offset: 2px; }
 
     /* Giriş */
-    .hero { background: var(--asfalt); color: var(--tas); overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - var(--ust)); min-height: calc(100svh - var(--ust)); }
-    .hero .wrap { width: 100%; padding-top: clamp(32px, 7vh, 72px); padding-bottom: clamp(24px, 5vh, 56px); }
+    .hero { background: var(--asfalt); color: var(--tas); overflow: hidden; }
+    .hero .wrap { padding-top: 72px; padding-bottom: 0; }
     .etiket { font-family: "Poppins", Arial, sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--beton); }
     h1 {
       font-family: "Poppins", Arial, sans-serif;
@@ -88,17 +89,36 @@
     }
     .btn:hover { transform: translateY(-2px); }
     .btn-sari { background: var(--sari); color: var(--asfalt); }
+    .btn-cerceve { border: 2px solid var(--tas); color: var(--tas); padding: 12px 24px; }
 
     /* Kaldırım sahnesi */
-    .sahne { position: relative; height: 200px; margin-top: auto; }
+    .sahne { position: relative; height: 200px; margin-top: 56px; }
     .sahne svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; }
-    /* Giriş → harita geçişi: hero yerinde kalır, büyür ve solar; harita küçükten gelir (betik .efekt sınıfını ekler) */
-    .gecis { position: relative; }
-    .atlas { position: relative; z-index: 2; border-top: 1px solid var(--cizgi); }
-    .atlas iframe { display: block; width: 100%; border: 0; background: var(--tas); height: calc(100vh - var(--ust)); height: calc(100svh - var(--ust)); min-height: 560px; }
-    .gecis.efekt { overflow-x: clip; }
-    .gecis.efekt .hero { position: sticky; top: var(--ust); z-index: 1; will-change: transform, opacity; }
-    .gecis.efekt .atlas { opacity: 0; transform: scale(0.9); transform-origin: 50% 0; pointer-events: none; will-change: transform, opacity; }
+    /* Bölümler */
+    section.bolum { padding: 88px 0; }
+    h2 {
+      font-family: "Poppins", Arial, sans-serif;
+      font-weight: 600;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-top: 12px;
+    }
+    .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 40px; }
+    .kart { border-top: 3px solid var(--asfalt); padding-top: 20px; }
+    .kart svg { width: 56px; height: 56px; }
+    .kart h3 { font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 22px; margin-top: 12px; }
+    .kart p { color: var(--metin); margin-top: 8px; }
+    .durum { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--tas2); }
+
+    .bant { background: var(--sari); }
+    .bant .wrap { padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+    .bant h2 { margin-top: 0; max-width: 640px; }
+    .btn-koyu { background: var(--asfalt); color: var(--tas); }
+
+    .temalar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+    .temalar span { font-size: 15px; padding: 8px 18px; border-radius: 999px; background: var(--tas2); }
+
     footer { border-top: 1px solid var(--cizgi); padding: 28px 0; font-size: 14px; color: var(--beton); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
@@ -109,16 +129,14 @@
   </style>
 </head>
 <body>
-  <div class="ust" id="ust">
-    <div class="serit"></div>
-    <header>
-      <div class="wrap">
-        <a class="logo" href="#"><span></span>Yaya Payı</a>
-      </div>
-    </header>
-  </div>
+  <div class="serit"></div>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="#"><span></span>Yaya Payı</a>
+      <a class="beta" href="beta/" aria-label="Beta yayında: İzmir kaldırım atlası">Beta Yayında</a>
+    </div>
+  </header>
 
-  <div class="gecis" id="gecis">
   <section class="hero">
     <div class="wrap">
       <p class="etiket">İzmir · Alsancak · Bostanlı · Bornova</p>
@@ -132,6 +150,7 @@
       <p class="aciklama">Yaya Payı, İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital bir kaldırım atlası. Şu an sahadayız.</p>
       <div class="butonlar">
         <a class="btn btn-sari" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
+        <a class="btn btn-cerceve" href="#proje">Projeyi tanı</a>
       </div>
     </div>
 
@@ -161,10 +180,39 @@
     </div>
   </section>
 
-  <section class="atlas" id="atlas" aria-label="İzmir kaldırım atlası">
-    <iframe id="atlas-cerceve" src="beta/?gom=1" title="İzmir kaldırım atlası: Alsancak, Bostanlı ve Bornova haritası" loading="lazy"></iframe>
+  <section class="bolum" id="proje">
+    <div class="wrap">
+      <p class="etiket">Neler geliyor?</p>
+      <h2>İki farklı yoldan aynı sokak</h2>
+      <div class="kartlar">
+        <div class="kart">
+          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12 L20 6 L36 12 L50 6 V44 L36 50 L20 44 L6 50 Z M20 6 V44 M36 12 V50"/></svg>
+          <h3>Dijital atlas</h3>
+          <p>Seçili sokakların fotoğrafları, gözlemleri ve erişilebilirlik durumu bir harita üzerinde.</p>
+          <span class="durum">Hazırlanıyor</span>
+        </div>
+        <div class="kart">
+          <svg viewBox="0 0 56 56" fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10 H26 Q28 10 28 14 V48 Q28 44 24 44 H8 Z M48 10 H30 Q28 10 28 14 V48 Q28 44 32 44 H48 Z"/></svg>
+          <h3>Bir Adım Yer</h3>
+          <p>Kaldırım kültürünü fotoğraf denemeleri ve sokaktan hikâyelerle anlatan dergi.</p>
+          <span class="durum">Hazırlanıyor</span>
+        </div>
+      </div>
+      <div class="temalar" aria-label="Temalar">
+        <span>Erişilebilirlik</span>
+        <span>Ticari kullanım</span>
+        <span>Sosyal yaşam</span>
+        <span>Mahalle kimliği</span>
+      </div>
+    </div>
   </section>
-  </div>
+
+  <section class="bant">
+    <div class="wrap">
+      <h2>Kaldırımlar hakkında ne düşünüyorsun? 3 dakikanı ayır.</h2>
+      <a class="btn btn-koyu" href="https://docs.google.com/forms/d/e/1FAIpQLSdQX8xx0AXFyVpbtiSwDJo0E0vC0JW4hK8ZHQL1I0VuqZbDnw/viewform" target="_blank" rel="noopener">Ankete katıl</a>
+    </div>
+  </section>
 
   <footer>
     <div class="wrap">
@@ -315,12 +363,11 @@
       window.addEventListener('resize', duzenle);
 
       var azalt = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var gorunur = true, heroAcik = true, t0 = performance.now();
-      document.addEventListener('hero-gorunur', function (e) { heroAcik = e.detail; });   // geçiş efektinde hero tamamen solunca çizme
+      var gorunur = true, t0 = performance.now();
       OYUN[0].sabit = 150; OYUN[1].sabit = 380;      // hareketi azalt: durgun kare
       function dongu() {
         if (azalt.matches) { ciz(0, true); return; }
-        if (gorunur && heroAcik) ciz(typeof window.__sahneT === 'number' ? window.__sahneT : (performance.now() - t0) / 1000, false);
+        if (gorunur) ciz(typeof window.__sahneT === 'number' ? window.__sahneT : (performance.now() - t0) / 1000, false);
         requestAnimationFrame(dongu);
       }
       if ('IntersectionObserver' in window) {
@@ -328,139 +375,6 @@
       }
       azalt.addEventListener && azalt.addEventListener('change', function () { if (!azalt.matches) requestAnimationFrame(dongu); });
       dongu();
-    })();
-  </script>
-  <script>
-    /* Giriş → harita geçişi ("içine gir"): hero üstte sabit kalır, kaydırdıkça büyür ve solar; harita küçükten gelip yerine oturur.
-       Kaydırma hedefin %30'unu geçip durursa sayfa kendiliğinden haritaya süzülür. Hareketi azalt açıksa kurulmaz. */
-    (function () {
-      var kap = document.getElementById('gecis');
-      var hero = kap && kap.querySelector('.hero');
-      var atlas = document.getElementById('atlas');
-      var ust = document.getElementById('ust');
-      var cerceve = document.getElementById('atlas-cerceve');
-      if (!kap || !hero || !atlas || !ust) return;
-
-      var KATSAYI = 0.9;   // efekt mesafesi: hero yüksekliği × 0.9
-      var ESIK = 0.30;     // otomatik tamamlama: hedefin %30'u geçilmiş olmalı
-      var BEKLE = 140;     // kaydırma durduktan sonra bekleme (ms)
-      var SURE = 900;      // otomatik kaydırma süresi (ms)
-
-      var azalt = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var dar = window.matchMedia('(max-width: 860px)');
-      var kok = document.documentElement;
-      var heroH = 0, genislik = -1, aktif = false, kare = 0, heroGor = true;
-      var sonY = window.scrollY, yon = 0, zamanlayici = 0, otomatik = false, parmak = false, anim = 0, hmob = 0;
-
-      var sinir = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-
-      function temizle() {
-        hero.style.transform = hero.style.opacity = hero.style.visibility = '';
-        atlas.style.transform = atlas.style.opacity = atlas.style.pointerEvents = '';
-        if (!heroGor) { heroGor = true; document.dispatchEvent(new CustomEvent('hero-gorunur', { detail: true })); }
-      }
-
-      function ciz() {
-        kare = 0;
-        if (!aktif) return;
-        var p = sinir(Math.max(window.scrollY, 0) / (heroH * KATSAYI), 0, 1);
-        var ho = 1 - Math.min(p / 0.55, 1);
-        var q = sinir((p - 0.45) / 0.45, 0, 1);
-        hero.style.transform = p ? 'scale(' + (1 + p * 0.65).toFixed(4) + ')' : 'none';
-        hero.style.opacity = ho.toFixed(3);
-        hero.style.visibility = ho > 0 ? 'visible' : 'hidden';
-        atlas.style.opacity = q.toFixed(3);
-        atlas.style.transform = q >= 1 ? 'none' : 'scale(' + (0.9 + q * 0.1).toFixed(4) + ')';
-        atlas.style.pointerEvents = q < 0.5 ? 'none' : 'auto';   // '' olsa CSS'teki none geri gelir, harita tıklanmaz
-        if ((ho > 0) !== heroGor) {
-          heroGor = ho > 0;
-          document.dispatchEvent(new CustomEvent('hero-gorunur', { detail: heroGor }));
-        }
-      }
-
-      function olc() {
-        var ustH = ust.offsetHeight;
-        kok.style.setProperty('--ust', ustH + 'px');
-        heroH = hero.offsetHeight;
-        // hero ekrana sığmıyorsa (kısa ekran, yatay telefon) efekt kurulmaz, sayfa normal akar
-        var yeni = !azalt.matches && heroH <= window.innerHeight - ustH + 2;
-        if (yeni !== aktif) {
-          aktif = yeni;
-          kap.classList.toggle('efekt', aktif);
-          if (!aktif) temizle();
-        }
-        ciz();
-      }
-
-      /* Otomatik tamamlama */
-      function otoDurdur() {
-        if (!otomatik) return;
-        otomatik = false;
-        cancelAnimationFrame(anim);
-        kok.style.scrollBehavior = '';
-      }
-      function otoKaydir(bas, hedef) {
-        otomatik = true;
-        kok.style.scrollBehavior = 'auto';   // html{scroll-behavior:smooth} kare kare sürmeyi bozmasın
-        var t0 = performance.now();
-        (function adim(now) {
-          if (!otomatik) return;
-          var t = Math.min((now - t0) / SURE, 1);
-          var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-          window.scrollTo(0, bas + (hedef - bas) * e);
-          if (t < 1) anim = requestAnimationFrame(adim); else otoDurdur();
-        })(t0);
-      }
-      function bitti() {
-        zamanlayici = 0;
-        if (!aktif || otomatik || parmak || yon <= 0) return;
-        var y = window.scrollY, hedef = heroH;   // harita üst kenarı sabit şeride oturunca scrollY = hero yüksekliği
-        if (y < hedef * ESIK || y >= hedef - 2) return;
-        otoKaydir(y, hedef);
-      }
-      function planla() {
-        clearTimeout(zamanlayici);
-        zamanlayici = setTimeout(bitti, BEKLE);
-      }
-
-      window.addEventListener('scroll', function () {
-        var y = window.scrollY;
-        if (y > sonY) yon = 1; else if (y < sonY) yon = -1;
-        sonY = y;
-        if (!aktif) return;
-        if (!kare) kare = requestAnimationFrame(ciz);
-        planla();
-      }, { passive: true });
-      window.addEventListener('wheel', function (e) {
-        if (!otomatik) return;
-        if (e.deltaY < -4) otoDurdur(); else if (e.deltaY > 0) e.preventDefault();   // trackpad artçısı animasyonla savaşmasın
-      }, { passive: false });
-      window.addEventListener('touchstart', function () { parmak = true; otoDurdur(); }, { passive: true });
-      window.addEventListener('touchend', function () { parmak = false; if (aktif) planla(); }, { passive: true });
-      window.addEventListener('touchcancel', function () { parmak = false; if (aktif) planla(); }, { passive: true });
-      window.addEventListener('keydown', otoDurdur);
-
-      /* Yeniden boyutlandırma: yalnızca genişlik değişince (adres çubuğu gizlenince sıçramasın) */
-      window.addEventListener('resize', function () {
-        if (window.innerWidth === genislik) return;
-        genislik = window.innerWidth;
-        olc();
-      });
-      azalt.addEventListener && azalt.addEventListener('change', olc);
-
-      /* Telefonda harita sayfası içeriği kadar uzar: iframe yüksekliğini haritanın bildirdiği değere uydur */
-      function yukseklik() { if (cerceve) cerceve.style.height = (dar.matches && hmob) ? hmob + 'px' : ''; }
-      window.addEventListener('message', function (e) {
-        if (!cerceve || e.source !== cerceve.contentWindow || !e.data || e.data.yp !== 'yuk') return;
-        var h = Number(e.data.h);
-        if (h > 0 && h < 6000) { hmob = Math.ceil(h); yukseklik(); }
-      });
-      dar.addEventListener && dar.addEventListener('change', yukseklik);
-
-      genislik = window.innerWidth;
-      olc();
-      window.addEventListener('load', olc);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(olc);
     })();
   </script>
 </body>
