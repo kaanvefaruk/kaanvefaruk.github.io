@@ -230,7 +230,7 @@
       if (!svg || !kat) return;
 
       var BEYAZ = '#F2F1EC', SARI = '#F2C230';
-      var T = 9.6;                // tüm döngü (sn): biri çarparken sıradaki yaya çoktan yola çıkmış olur
+      var T = 29.5;               // tüm döngü (sn): yayalar sırayla gelir, biri düşüp kaybolmadan sıradaki gelmez
       var ADIM = 56;              // bacağın bir yarım adımda aldığı yol
       var DUSME = 0.5;            // düşme süresi (sn)
 
@@ -250,9 +250,9 @@
       // Senaryolar. yol: [süre, konum]; carp: çarpma anı; sik: masadan güç bela geçiş aralığı
       var OYUN = [
         { tur: 'tek',  bas: 0,    sure: 5.0, yol: [[0, -40], [3.02, 610], [3.27, 598]], carp: 3.02, solma: 4.22, masaSars: [3.02], parkSars: [] },
-        { tur: 'aile', bas: 2,    sure: 5.5, yol: [[0, -80], [3.37, 560], [3.63, 549]], carp: 3.37, solma: 4.77, masaSars: [3.37], parkSars: [] },
-        { tur: 'tek',  bas: 5.25, sure: 7.7, yol: [[0, -40], [2.94, 592], [5.2, 750], [5.78, 874], [6.03, 862]], carp: 5.78, solma: 7.0, sik: [2.94, 5.2], masaSars: [3.1, 4.2, 5.0], parkSars: [5.78] },
-        { tur: 'aile', bas: 7,    sure: 8.3, yol: [[0, -80], [3.24, 536], [5.53, 696], [6.2, 824], [6.45, 812]], carp: 6.2, solma: 7.6, sik: [3.24, 5.53], masaSars: [3.3, 4.4, 5.3], parkSars: [6.2] }
+        { tur: 'aile', bas: 5.5,  sure: 5.5, yol: [[0, -80], [3.37, 560], [3.63, 549]], carp: 3.37, solma: 4.77, masaSars: [3.37], parkSars: [] },
+        { tur: 'tek',  bas: 12,   sure: 7.7, yol: [[0, -40], [2.94, 592], [5.2, 750], [5.78, 874], [6.03, 862]], carp: 5.78, solma: 7.0, sik: [2.94, 5.2], masaSars: [3.1, 4.2, 5.0], parkSars: [5.78] },
+        { tur: 'aile', bas: 19.5, sure: 8.3, yol: [[0, -80], [3.24, 536], [5.53, 696], [6.2, 824], [6.45, 812]], carp: 6.2, solma: 7.6, sik: [3.24, 5.53], masaSars: [3.3, 4.4, 5.3], parkSars: [6.2] }
       ];
 
       // Çizimler (yerel koordinat: ayaklar y=174, gövde x=0)
