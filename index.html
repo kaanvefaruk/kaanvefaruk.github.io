@@ -72,10 +72,10 @@
     .ust {
       position: fixed; top: 0; left: 0; right: 0; z-index: 3;
       display: flex; justify-content: space-between; align-items: center; gap: 16px;
-      padding: max(18px, env(safe-area-inset-top)) max(28px, 3vw) 0;
+      padding: max(18px, env(safe-area-inset-top)) max(28px, 4vw) 0;
     }
     .logo { display: block; flex: none; }
-    .logo img { display: block; width: 178px; height: 36px; }
+    .logo img { display: block; width: 44px; height: 44px; }
     .bolgeler { font-size: 13px; color: var(--ikincil); }
 
     /* Metin bloğu */
@@ -101,7 +101,7 @@
 
     /* Durum anahtarı */
     .anahtar {
-      position: fixed; z-index: 3; right: max(28px, 3vw); bottom: max(28px, 5vh);
+      position: fixed; z-index: 3; right: max(28px, 4vw); bottom: max(28px, 5vh);
       list-style: none; display: flex; gap: 18px;
       padding: 13px 20px; border-radius: 999px;
       background: rgba(44,44,46,.5);
@@ -110,7 +110,7 @@
       font-size: 13px; font-weight: 600; color: var(--metin);
     }
     .anahtar li { display: flex; align-items: center; gap: 6px; }
-    .anahtar svg { width: 16px; height: 16px; flex: none; }
+    .anahtar svg { width: 20px; height: 20px; flex: none; }
 
     /* Açılışta sırayla yumuşak belirme */
     .b { opacity: 0; transform: translateY(14px); animation: belir .9s cubic-bezier(.2, .7, .2, 1) forwards; }
@@ -146,7 +146,7 @@
   <div class="mercek" id="mercek" aria-hidden="true"></div>
 
   <header class="ust">
-    <a class="logo" href="index.html"><img src="logo/yatay-koyu.svg" width="178" height="36" alt="Yaya Payı"></a>
+    <a class="logo" href="index.html"><img src="logo/isaret-koyu.svg" width="44" height="44" alt="Yaya Payı"></a>
     <p class="bolgeler">İzmir · Alsancak · Bostanlı · Bornova</p>
   </header>
 
@@ -158,10 +158,10 @@
   </main>
 
   <ul class="anahtar" aria-label="Kaldırım durumu anahtarı">
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6" fill="#3F7D58"/></svg>Açık</li>
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0 -7.5 L7.5 0 L0 7.5 L-7.5 0 Z" fill="#F2C230" /></svg>Daralmış</li>
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><rect x="-6" y="-6" width="12" height="12" fill="#D9622B"/></svg>Kapalı</li>
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5.5" fill="none" stroke="#a1a1a6" stroke-width="2"/></svg>Gözlenmedi</li>
+    <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-5.5 -10H5.5A4.5 4.5 0 0 1 10 -5.5V5.5A4.5 4.5 0 0 1 5.5 10H-5.5A4.5 4.5 0 0 1 -10 5.5V-5.5A4.5 4.5 0 0 1 -5.5 -10Z" fill="#3F7D58" stroke="#3F7D58" stroke-width="0" stroke-linejoin="round"/><g transform="translate(-9 -9) scale(.73)"><circle cx="12.7" cy="4.2" r="2.3" fill="#fff"/><path d="M12.2 8.6L11 13.6L14 16.4L15 21M11 13.6L8.4 20.6M7.6 12.8L9.2 9.6L12.2 8.6L14.4 11.4L17 12.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Açık</li>
+    <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -8.8L9.6 7.8H-9.6Z" fill="#F2C230" stroke="#F2C230" stroke-width="3" stroke-linejoin="round"/><path d="M-3.4 -1.4C-3.4 1 -1.9 1.2 -1.9 2.9S-3.4 4.8 -3.4 7.2M3.4 -1.4C3.4 1 1.9 1.2 1.9 2.9S3.4 4.8 3.4 7.2" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round"/></svg>Daralmış</li>
+    <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-3.9 -9.5H3.9L9.5 -3.9V3.9L3.9 9.5H-3.9L-9.5 3.9V-3.9Z" fill="#D9622B" stroke="#D9622B" stroke-width="1" stroke-linejoin="round"/><path d="M-4.6 0H4.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Kapalı</li>
+    <li><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="none" stroke="#a1a1a6" stroke-width="2.4"/></svg>Gözlenmedi</li>
   </ul>
 
   <script>
