@@ -117,8 +117,10 @@
     .camayar input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-7.5px;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
     .camayar input::-moz-range-thumb{width:30px;height:20px;border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
     .camayar input:focus-visible{outline:0}
-    .camayar input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--odak);outline-offset:2px}
-    .camayar input:focus-visible::-moz-range-thumb{outline:3px solid var(--odak);outline-offset:2px}
+    .yuz { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 400px) { .camayar .camad { gap: 0; font-size: 0; } .camayar input { width: 96px; } }
+    .camayar input:not(.fare):focus-visible::-webkit-slider-thumb{outline:3px solid var(--odak);outline-offset:2px}
+    .camayar input:not(.fare):focus-visible::-moz-range-thumb{outline:3px solid var(--odak);outline-offset:2px}
 
     /* Durum anahtarı */
     .anahtar {
@@ -168,7 +170,7 @@
     <a class="logo" href="index.html"><img src="logo/isaret-koyu.svg" width="44" height="44" alt="Yaya Payı"></a>
     <div class="sag">
       <p class="bolgeler">İzmir · Alsancak · Bostanlı · Bornova</p>
-      <div class="camayar" id="camayar"><span class="camad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C15.5 7.3 18.5 10.7 18.5 14.3A6.5 6.5 0 0 1 5.5 14.3C5.5 10.7 8.5 7.3 12 3.2Z"/><path d="M9 14.6A3 3 0 0 0 11.6 17.4"/></svg>Cam</span><input id="camInp" type="range" min="0" max="100" step="1" value="50" aria-label="Cam efekti miktarı"></div>
+      <div class="camayar" id="camayar"><span class="camad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C15.5 7.3 18.5 10.7 18.5 14.3A6.5 6.5 0 0 1 5.5 14.3C5.5 10.7 8.5 7.3 12 3.2Z"/><path d="M9 14.6A3 3 0 0 0 11.6 17.4"/></svg>Cam</span><input id="camInp" type="range" min="10" max="100" step="1" value="55" aria-label="Cam efekti yoğunluğu"><output class="yuz" id="camYuz" for="camInp" aria-hidden="true">%55</output></div>
     </div>
   </header>
 
@@ -365,9 +367,9 @@
         var surum = 0;
         function yaz() {                     /* kırılma gücü ve bulanıklık cam ayarından gelir; mercek haritası yeniden çizilmez */
           var fl = svg.querySelector('filter'); if (!fl || !sonW) return;
-          svg.querySelectorAll('feDisplacementMap').forEach(function (e, i) { e.setAttribute('scale', 2 * ayar.guc * (1 - i * (ayar.renk || 0)) * cam.guc); });
+          svg.querySelectorAll('feDisplacementMap').forEach(function (e, i) { e.setAttribute('scale', 2 * ayar.guc * (1 - i * (ayar.renk || 0) * cam.renk) * cam.guc); });
           fl.id = id + '-' + (++surum);       /* yeni ad: tarayıcı filtreyi yeniden okur */
-          el.style.backdropFilter = 'url(#' + fl.id + ')' + (ayar.bulanik ? ' blur(' + ayar.bulanik * cam.bulanik + 'px) saturate(1.7)' : '');
+          el.style.backdropFilter = 'url(#' + fl.id + ')' + (ayar.bulanik ? ' blur(' + ayar.bulanik * cam.bulanik + 'px) ' + cam.renkler : '');
         }
         function kur() {
           var w = el.offsetWidth, h = el.offsetHeight;
@@ -407,29 +409,33 @@
       cam.hep.push(yaz);
       }
 
-      cam.hep = []; cam.guc = cam.bulanik = 1;
-      cam(halkaEl, { kenar: 46, guc: 34, renk: 0.09 });
+      cam.hep = []; cam.guc = cam.bulanik = cam.renk = 1; cam.renkler = 'saturate(1.7)';
+      cam(halkaEl, { kenar: 60, guc: 36, renk: 0.09 });
       cam(document.querySelector('.anahtar'), { kenar: 16, guc: 20, bulanik: 8 });
       cam(document.getElementById('camayar'), { kenar: 14, guc: 16, bulanik: 8 });
 
-      /* Cam ayarı: 0 buzlu ve neredeyse dolu, 50 varsayılan, 100 berrak ve güçlü kırılma. İki sayfa aynı değeri paylaşır. */
-      var camInp = document.getElementById('camInp'), camRaf = 0;
-      function ara(v, a, b, c) { return v < 50 ? a + (b - a) * v / 50 : b + (c - b) * (v - 50) / 50; }
+      /* Cam ayarı: %10 buzlu ve neredeyse dolu, %100 berrak ve en güçlü kırılma; arası düz artar. İki sayfa aynı değeri paylaşır. */
+      var camInp = document.getElementById('camInp'), camYuz = document.getElementById('camYuz'), camRaf = 0;
       function camUygula() {
         camRaf = 0;
-        var v = +camInp.value, k = document.documentElement.style;
-        cam.guc = ara(v, 0, 1, 1.9); cam.bulanik = ara(v, 1.8, 1, .3);
-        k.setProperty('--a', ara(v, .96, .5, .12)); k.setProperty('--bulanik', 14 * cam.bulanik + 'px'); k.setProperty('--buyut', ara(v, 1, 1.28, 1.6));
-        k.setProperty('--parlak', ara(v, .35, .8, 1));
-        camInp.style.setProperty('--dolu', v + '%');
-        camInp.setAttribute('aria-valuetext', 'Yüzde ' + v);
+        var v = +camInp.value, t = (v - 10) / 90, k = document.documentElement.style;
+        var ara = function (a, b) { return a + (b - a) * t; };
+        cam.guc = ara(.1, 2.4); cam.bulanik = ara(1.9, .1); cam.renk = ara(.2, 2); cam.renkler = 'saturate(1.7)';
+        k.setProperty('--a', ara(.94, .05)); k.setProperty('--bulanik', ara(24, 1.5) + 'px'); k.setProperty('--buyut', ara(1.02, 1.75));
+        k.setProperty('--parlak', ara(.3, 1));
+        camInp.style.setProperty('--dolu', 100 * t + '%');
+        camInp.setAttribute('aria-valuetext', 'Yüzde ' + v); camYuz.textContent = '%' + v;
         cam.hep.forEach(function (f) { f(); });
       }
-      function camOku() { var v = null; try { v = localStorage.getItem('yp-cam'); } catch (e) {} camInp.value = v === null || isNaN(v) ? 50 : v; camUygula(); }
+      function camOku() { var v = null; try { v = localStorage.getItem('yp-cam'); } catch (e) {} camInp.value = v === null || isNaN(v) ? 55 : v; camUygula(); }
       camInp.addEventListener('input', function () {
         try { localStorage.setItem('yp-cam', camInp.value); } catch (e) {}
         if (!camRaf) camRaf = requestAnimationFrame(camUygula);
       });
+      /* Odak halkası yalnızca klavyeyle kullanınca görünür */
+      camInp.addEventListener('pointerdown', function () { camInp.classList.add('fare'); });
+      camInp.addEventListener('keydown', function () { camInp.classList.remove('fare'); });
+      camInp.addEventListener('blur', function () { camInp.classList.remove('fare'); });
       window.addEventListener('pageshow', function (e) { if (e.persisted) camOku(); });      /* geri tuşuyla dönünce */
       window.addEventListener('storage', function (e) { if (e.key === 'yp-cam') camOku(); });
       camOku();

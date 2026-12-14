@@ -23,10 +23,11 @@
 :root{color-scheme:light;
 --font:Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 --ink:#1d1d1f;--ikincil:#48484d;--ayrac:rgba(60,60,67,.2);--dolgu:rgba(118,118,128,.16);--dolgu2:rgba(118,118,128,.26);
---grup:rgba(255,255,255,.56);--a:.5;--au:.74;--bulanik:22px;--parlak:.8;--cam:rgba(255,255,255,var(--a));--bos:rgba(60,60,67,.24);--odak:#0071e3;
+--grup:rgba(255,255,255,var(--ag));--a:.5;--au:.56;--ag:.5;--hale:.4;--bulanik:14px;--renkler:saturate(1.6);--parlak:.65;--ters:#fff;--ustune:rgba(255,255,255,.55);--isilti:rgba(255,255,255,var(--hale));--cam:rgba(255,255,255,var(--a));--bos:rgba(60,60,67,.24);--odak:#0071e3;
 --sari:#F2C230;--turuncu:#D9622B;--yesil:#3F7D58;
 --yan:372px;--bosluk:12px}
-body.uydu{--cam:rgba(255,255,255,var(--au));--ikincil:#3c3c41}
+/* Uyduda cam koyu, yazı açık: cam berraklaşınca da okunur */
+body.uydu{color-scheme:dark;--cam:rgba(22,24,26,var(--au));--grup:rgba(22,24,26,var(--ag));--ink:#f5f5f7;--ikincil:#ececf0;--ters:#1d1d1f;--ayrac:rgba(255,255,255,.2);--bos:rgba(255,255,255,.3);--dolgu:rgba(255,255,255,.16);--dolgu2:rgba(255,255,255,.26);--ustune:rgba(255,255,255,.12);--isilti:rgba(0,0,0,var(--hale));--odak:#4aa3ff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -52,13 +53,13 @@ body.uydu #map{background:#14231d}
 body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 #map .leaflet-bottom{bottom:var(--alt,0px)}
 #map .leaflet-right{right:var(--sag,0px)}
-#map .leaflet-control-attribution{margin:0 10px 8px;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.72);color:var(--ikincil);font-size:10.5px;line-height:1.5}
+#map .leaflet-control-attribution{margin:0 10px 8px;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.72);color:#3c3c41;font-size:10.5px;line-height:1.5}
 #map .leaflet-control-attribution a{color:inherit}
 #map .leaflet-attribution-flag{display:none!important}
 .leaflet-marker-icon:focus-visible{border-radius:50%}
 .bpill{background:none;border:0}
 .bpill:focus-visible{outline:0}
-.bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px/1 var(--font);letter-spacing:-.01em;padding:13px 18px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.24);cursor:pointer;transition:transform .2s ease}
+.bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px/1 var(--font);letter-spacing:-.01em;padding:13px 18px;border-radius:999px;background:#1d1d1f;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.24);cursor:pointer;transition:transform .2s ease}
 .bpill:hover .pill{transform:translate(-50%,-50%) scale(1.05)}
 .bpill:focus-visible .pill{outline:3px solid var(--odak);outline-offset:3px}
 .mk{background:none;border:0}
@@ -71,7 +72,7 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 .mk.dim{opacity:.3}
 
 /* Cam: yalnızca haritanın üstünde yüzen panel ve denetimlerde */
-.yan,.kat,.zoom,.ust,.camayar{background:var(--cam);-webkit-backdrop-filter:blur(var(--bulanik)) saturate(1.7);backdrop-filter:blur(var(--bulanik)) saturate(1.7);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 10px 34px rgba(0,0,0,.14)}
+.yan,.kat,.zoom,.ust,.camayar{background:var(--cam);text-shadow:0 0 3px var(--isilti),0 0 9px var(--isilti);-webkit-backdrop-filter:blur(var(--bulanik)) var(--renkler);backdrop-filter:blur(var(--bulanik)) var(--renkler);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 10px 34px rgba(0,0,0,.14)}
 .yan::before,.kat::before,.zoom::before,.ust::before,.camayar::before{content:"";opacity:var(--parlak);position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(160deg,#fff,rgba(255,255,255,.3) 30%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 .ust{position:fixed;display:flex;align-items:center;gap:8px;font-weight:600}
@@ -81,21 +82,22 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 
 .kat{position:absolute;z-index:1000;display:flex;padding:3px;border-radius:999px}
 .kat button{min-height:38px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600}
-.kat button[aria-pressed=true]{background:var(--ink);color:#fff}
+.kat button[aria-pressed=true]{background:var(--ink);color:var(--ters);text-shadow:none}
 /* Cam ayarı: geniş ekranda hep açık, telefonda damla düğmesiyle açılır */
 .camayar{position:absolute;z-index:1000;display:flex;align-items:center;height:44px;border-radius:999px;font-size:13px;font-weight:600}
 .camayar svg{width:19px;height:19px;flex:none}
 .camad{display:flex;align-items:center;gap:6px;padding:0 12px 0 14px}
 .camac{display:none;width:44px;height:44px;place-items:center;flex:none;border-radius:50%}
-.camayar input{margin-right:16px}
+.camayar input{margin-right:8px}
+.yuz{min-width:38px;margin-right:14px;text-align:right;font-variant-numeric:tabular-nums}
 .camayar input{-webkit-appearance:none;appearance:none;width:116px;height:44px;background:none;cursor:pointer;touch-action:none}
 .camayar input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,currentColor var(--dolu,50%),var(--bos) 0)}
 .camayar input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,currentColor var(--dolu,50%),var(--bos) 0)}
 .camayar input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-7.5px;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
 .camayar input::-moz-range-thumb{width:30px;height:20px;border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.3)}
 .camayar input:focus-visible{outline:0}
-.camayar input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--odak);outline-offset:2px}
-.camayar input:focus-visible::-moz-range-thumb{outline:3px solid var(--odak);outline-offset:2px}
+.camayar input:not(.fare):focus-visible::-webkit-slider-thumb{outline:3px solid var(--odak);outline-offset:2px}
+.camayar input:not(.fare):focus-visible::-moz-range-thumb{outline:3px solid var(--odak);outline-offset:2px}
 .zoom{position:absolute;z-index:1000;display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
 .zb{width:44px;height:44px;display:grid;place-items:center}
 .zb+.zb{box-shadow:inset 0 .5px 0 var(--ayrac)}
@@ -123,7 +125,7 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 .grup>*+*::before{content:"";position:absolute;z-index:1;left:16px;right:0;top:0;height:1px;background:var(--ayrac);pointer-events:none}
 .ikonlu>*+*::before{left:56px}
 .sat{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:11px 12px 11px 16px;text-align:left;transition:background .15s ease}
-.sat:hover{background:rgba(255,255,255,.55)}
+.sat:hover{background:var(--ustune)}
 .sat:active{background:var(--dolgu)}
 .sat:focus-visible{outline-offset:-3px;border-radius:18px}
 .sat>span{flex:1}
@@ -131,13 +133,13 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 .sat small{display:block;font-size:13px;line-height:1.4;color:var(--ikincil)}
 .sat .sekil{width:28px;height:28px;flex:none}
 .sat .pn{flex:none;display:flex;align-items:center;gap:3px;font-size:13px;color:var(--ikincil);font-variant-numeric:tabular-nums}
-.ok{width:14px;height:14px;flex:none;color:rgba(60,60,67,.6)}
+.ok{width:14px;height:14px;flex:none;color:var(--ikincil);opacity:.75}
 
 /* Bölge filtresi: durum (aynı zamanda harita anahtarı) + tema */
 .suz{display:flex;flex-direction:column;gap:12px}
 .seg{display:grid;grid-template-columns:.8fr 1fr 1.36fr 1.12fr;gap:2px;padding:3px;border-radius:13px;background:var(--dolgu)}
 .seg button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:-.02em}
-.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.seg button[aria-pressed=true]{background:#fff;color:#1d1d1f;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .seg svg{width:18px;height:18px;flex:none}
 .satir{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sec{position:relative;display:inline-flex;align-items:center;font-size:13px;font-weight:600}
@@ -149,7 +151,7 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 .photo{position:relative;overflow:hidden;aspect-ratio:3/2;border-radius:18px;background:var(--dolgu);display:grid;place-content:center;justify-items:center;gap:6px;font-size:13px;color:var(--ikincil)}
 .photo>svg{width:30px;height:30px;opacity:.6}
 .photo img,.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.photo .oz{position:absolute;left:10px;top:10px;z-index:2;font-size:11px;font-weight:600;line-height:1;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.86);color:var(--ink)}
+.photo .oz{position:absolute;left:10px;top:10px;z-index:2;font-size:11px;font-weight:600;line-height:1;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.86);color:#1d1d1f;text-shadow:none}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .th{position:relative;overflow:hidden;aspect-ratio:1;border-radius:12px;background:var(--dolgu);font-size:13px;font-weight:600;color:var(--ikincil)}
 .th[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink)}
@@ -158,9 +160,9 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 .lk{padding:0 15px;font-variant-numeric:tabular-nums}
 .lk svg{width:18px;height:18px}
 .btn:active,.lk:active,.geri:active,.sy:active{transform:scale(.96)}
-.btn.pri{background:var(--sari)}
+.btn.pri{background:var(--sari);color:#1d1d1f;text-shadow:none}
 .btn.pri:hover{background:#eab822}
-#yekle[aria-expanded=true]{background:var(--dolgu)}
+#yekle[aria-expanded=true]{background:var(--dolgu);color:var(--ink)}
 .bol{display:flex;flex-direction:column;gap:10px}
 .puan>div{padding:12px 16px}
 .puan>.oyla{padding:2px 16px}
@@ -182,7 +184,7 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 #yf{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:18px;background:var(--grup)}
 #yf label{font-size:13px;font-weight:600}
 /* 16px: iPhone bundan küçük yazılı alana dokununca sayfayı büyütür */
-#yf input,#yf textarea{width:100%;font-size:16px;padding:11px 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(60,60,67,.5);resize:vertical}
+#yf input,#yf textarea{width:100%;font-size:16px;padding:11px 14px;border:0;border-radius:12px;background:#fff;color:#1d1d1f;text-shadow:none;box-shadow:inset 0 0 0 1px rgba(60,60,67,.5);resize:vertical}
 #yf input{min-height:44px}
 #yf ::placeholder{color:#6a6a70;opacity:1}
 #yf .aks{margin-top:4px}
@@ -204,7 +206,7 @@ body.uydu .leaflet-overlay-pane path{stroke:#fff;stroke-opacity:.85;fill:#fff}
 body{height:100vh;overflow:hidden}
 .mapwrap{position:fixed;left:calc(var(--yan) + var(--bosluk));right:0;top:0;bottom:0}
 .yan{position:fixed;left:var(--bosluk);top:var(--bosluk);width:var(--yan);max-height:calc(100vh - 2*var(--bosluk));padding-top:66px;border-radius:30px;overflow:hidden}
-.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(60,60,67,.4) transparent;-webkit-mask:linear-gradient(transparent,#000 12px);mask:linear-gradient(transparent,#000 12px)}
+.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--bos) transparent;-webkit-mask:linear-gradient(transparent,#000 12px);mask:linear-gradient(transparent,#000 12px)}
 /* Başlık panelin içinde durur; kendi camı yok */
 .ust{z-index:1101;left:calc(var(--bosluk) + 20px);top:calc(var(--bosluk) + 20px);width:calc(var(--yan) - 40px);justify-content:space-between;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .ust::before{content:none}
@@ -221,17 +223,16 @@ body{height:100vh;overflow:hidden}
 .zoom{position:fixed;right:10px;top:64px}
 .camayar{position:fixed;left:10px;top:64px}
 .camad{display:none}.camac{display:grid}
-.camayar:not(.acik) input{display:none}
+.camayar:not(.acik)>:not(.camac){display:none}
 .yan{position:relative;min-height:calc(100vh - 60vh);border-radius:30px 30px 0 0;padding-bottom:env(safe-area-inset-bottom)}
-/* Telefonda işaretler panelin arkasından geçer: en berrak ayarda bile yazıya renk lekesi bırakmasın */
-body:not(.uydu) .yan{background:rgba(255,255,255,max(var(--a),.5))}
-.yan{-webkit-backdrop-filter:blur(max(var(--bulanik),18px)) saturate(1.3);backdrop-filter:blur(max(var(--bulanik),18px)) saturate(1.3)}
-.yan::after{content:"";position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(60,60,67,.34)}
+/* Telefonda renkli işaretler panelin arkasından geçer: bulanıklık burada tam sıfırlanmaz */
+.yan{-webkit-backdrop-filter:blur(max(var(--bulanik),9px)) var(--renkler);backdrop-filter:blur(max(var(--bulanik),9px)) var(--renkler)}
+.yan::after{content:"";position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--bos)}
 .panel{padding-top:28px}}
 @media(max-width:400px){.ust .beta{display:none}}
 @media(max-width:340px){.bpill .pill{font-size:13px;padding:11px 12px}}
-@media(prefers-reduced-transparency:reduce){.camayar{display:none}body:not(.uydu) .yan,.yan,.kat,.zoom,.ust{background:#f5f5f7;-webkit-backdrop-filter:none;backdrop-filter:none}:root{--grup:#fff}}
-@media(prefers-contrast:more){body:not(.uydu) .yan{background:var(--cam)}:root,body.uydu{--cam:rgba(255,255,255,.94);--grup:#fff;--ikincil:#2c2c2e;--ayrac:rgba(60,60,67,.7)}}
+@media(prefers-reduced-transparency:reduce){.camayar{display:none}.yan,.kat,.zoom,.ust{background:#f5f5f7;-webkit-backdrop-filter:none;backdrop-filter:none}:root{--grup:#fff}body.uydu{--grup:#2c2c2e}body.uydu :is(.yan,.kat,.zoom,.ust){background:#1c1c1e}}
+@media(prefers-contrast:more){:root{--cam:rgba(255,255,255,.94);--grup:#fff;--ikincil:#2c2c2e;--ayrac:rgba(60,60,67,.7)}body.uydu{--cam:rgba(22,24,26,.94);--grup:#2c2c2e;--ikincil:#f0f0f3;--ayrac:rgba(255,255,255,.7)}}
 @media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated,.mk svg,.bpill .pill,.sat,.btn,.lk{transition:none!important}.panel>*{animation:none}}
 </style>
 </head>
@@ -250,7 +251,7 @@ body:not(.uydu) .yan{background:rgba(255,255,255,max(var(--a),.5))}
   <div class="camayar" id="camayar">
     <span class="camad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C15.5 7.3 18.5 10.7 18.5 14.3A6.5 6.5 0 0 1 5.5 14.3C5.5 10.7 8.5 7.3 12 3.2Z"/><path d="M9 14.6A3 3 0 0 0 11.6 17.4"/></svg>Cam</span>
     <button class="camac" type="button" aria-expanded="false" aria-controls="camInp" aria-label="Cam efekti ayarı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2C15.5 7.3 18.5 10.7 18.5 14.3A6.5 6.5 0 0 1 5.5 14.3C5.5 10.7 8.5 7.3 12 3.2Z"/><path d="M9 14.6A3 3 0 0 0 11.6 17.4"/></svg></button>
-    <input id="camInp" type="range" min="0" max="100" step="1" value="50" aria-label="Cam efekti miktarı">
+    <input id="camInp" type="range" min="10" max="100" step="1" value="55" aria-label="Cam efekti yoğunluğu"><output class="yuz" id="camYuz" for="camInp" aria-hidden="true">%55</output>
   </div>
   <div class="zoom">
     <button class="zb" type="button" id="zin" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -387,6 +388,7 @@ const katman=L.layerGroup().addTo(map);
 const kat=document.getElementById('kat');
 kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  document.body.classList.toggle('uydu',b.dataset.k==='uydu');
+ document.querySelector('.ust img').src=`logo/isaret-${b.dataset.k==='uydu'?'koyu':'acik'}.svg`;requestAnimationFrame(camUygula);
  if(b.dataset.k==='uydu'){map.removeLayer(harita);uydu.addTo(map)}else{map.removeLayer(uydu);harita.addTo(map)}
  kat.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
@@ -583,9 +585,9 @@ function cam(el, ayar) {            /* ayar: kenar (px), guc (px), bulanik (px),
   var surum = 0;
   function yaz() {                     /* kırılma gücü ve bulanıklık cam ayarından gelir; mercek haritası yeniden çizilmez */
     var fl = svg.querySelector('filter'); if (!fl || !sonW) return;
-    svg.querySelectorAll('feDisplacementMap').forEach(function (e, i) { e.setAttribute('scale', 2 * ayar.guc * (1 - i * (ayar.renk || 0)) * cam.guc); });
+    svg.querySelectorAll('feDisplacementMap').forEach(function (e, i) { e.setAttribute('scale', 2 * ayar.guc * (1 - i * (ayar.renk || 0) * cam.renk) * cam.guc); });
     fl.id = id + '-' + (++surum);       /* yeni ad: tarayıcı filtreyi yeniden okur */
-    el.style.backdropFilter = 'url(#' + fl.id + ')' + (ayar.bulanik ? ' blur(' + ayar.bulanik * cam.bulanik + 'px) saturate(1.7)' : '');
+    el.style.backdropFilter = 'url(#' + fl.id + ')' + (ayar.bulanik ? ' blur(' + ayar.bulanik * cam.bulanik + 'px) ' + cam.renkler : '');
   }
   function kur() {
     if (ayar.enAz && window.innerWidth < ayar.enAz) { el.style.backdropFilter = ''; sonW = 0; return; }   /* dar ekranda CSS'teki bulanık cam kalır */
@@ -626,30 +628,36 @@ function cam(el, ayar) {            /* ayar: kenar (px), guc (px), bulanik (px),
   cam.hep.push(yaz);
 }
 
-cam.hep=[];cam.guc=cam.bulanik=1;
-cam(document.querySelector('.yan'),{kenar:26,guc:30,enAz:861,bulanik:16});
+cam.hep = []; cam.guc = cam.bulanik = cam.renk = 1; cam.renkler = 'saturate(1.7)';
+cam(document.querySelector('.yan'),{kenar:34,guc:32,enAz:861,bulanik:16});
 cam(document.querySelector('.zoom'),{kenar:14,guc:16,bulanik:7});
 cam(kat,{kenar:14,guc:16,bulanik:7});
 cam(document.getElementById('camayar'),{kenar:14,guc:16,bulanik:7});
 
-/* Cam ayarı: 0 buzlu ve neredeyse dolu, 50 varsayılan, 100 berrak ve güçlü kırılma. İki sayfa aynı değeri paylaşır. */
-var camInp = document.getElementById('camInp'), camRaf = 0;
-function ara(v, a, b, c) { return v < 50 ? a + (b - a) * v / 50 : b + (c - b) * (v - 50) / 50; }
+/* Cam ayarı: %10 buzlu ve neredeyse dolu, %100 berrak ve en güçlü kırılma; arası düz artar. İki sayfa aynı değeri paylaşır. */
+var camInp = document.getElementById('camInp'), camYuz = document.getElementById('camYuz'), camRaf = 0;
 function camUygula() {
   camRaf = 0;
-  var v = +camInp.value, k = document.documentElement.style;
-  cam.guc = ara(v, 0, 1, 1.9); cam.bulanik = ara(v, 1.8, 1, .3);
-  k.setProperty('--a', ara(v, .96, .5, .14)); k.setProperty('--au', ara(v, .96, .74, .64)); k.setProperty('--bulanik', 22 * cam.bulanik + 'px');
-  k.setProperty('--parlak', ara(v, .35, .8, 1));
-  camInp.style.setProperty('--dolu', v + '%');
-  camInp.setAttribute('aria-valuetext', 'Yüzde ' + v);
+  var v = +camInp.value, t = (v - 10) / 90, k = document.documentElement.style;
+  var ara = function (a, b) { return a + (b - a) * t; };
+  var koyu = document.body.classList.contains('uydu');
+  cam.guc = ara(.1, 2.2); cam.bulanik = ara(1.7, .1); cam.renkler = koyu ? 'saturate(1.5) brightness(' + ara(1, .68) + ')' : 'saturate(' + ara(1.3, 1.9) + ')';
+  k.setProperty('--a', ara(.94, .06)); k.setProperty('--au', ara(.92, .2)); k.setProperty('--ag', ara(.7, .3)); k.setProperty('--hale', ara(0, .85));
+  k.setProperty('--bulanik', ara(26, 2) + 'px'); k.setProperty('--renkler', cam.renkler);
+  k.setProperty('--parlak', ara(.3, 1));
+  camInp.style.setProperty('--dolu', 100 * t + '%');
+  camInp.setAttribute('aria-valuetext', 'Yüzde ' + v); camYuz.textContent = '%' + v;
   cam.hep.forEach(function (f) { f(); });
 }
-function camOku() { var v = null; try { v = localStorage.getItem('yp-cam'); } catch (e) {} camInp.value = v === null || isNaN(v) ? 50 : v; camUygula(); }
+function camOku() { var v = null; try { v = localStorage.getItem('yp-cam'); } catch (e) {} camInp.value = v === null || isNaN(v) ? 55 : v; camUygula(); }
 camInp.addEventListener('input', function () {
   try { localStorage.setItem('yp-cam', camInp.value); } catch (e) {}
   if (!camRaf) camRaf = requestAnimationFrame(camUygula);
 });
+/* Odak halkası yalnızca klavyeyle kullanınca görünür */
+camInp.addEventListener('pointerdown', function () { camInp.classList.add('fare'); });
+camInp.addEventListener('keydown', function () { camInp.classList.remove('fare'); });
+camInp.addEventListener('blur', function () { camInp.classList.remove('fare'); });
 window.addEventListener('pageshow', function (e) { if (e.persisted) camOku(); });      /* geri tuşuyla dönünce */
 window.addEventListener('storage', function (e) { if (e.key === 'yp-cam') camOku(); });
 camOku();
