@@ -146,7 +146,8 @@ const K=[
 // Harita katmanları
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:10,maxZoom:19});
-const KT={keepBuffer:4,updateWhenIdle:false,maxZoom:19};
+// Retina ekranda bir üst seviyeden karo istenir (net görüntü). Karolar 19'a kadar var, o yüzden retina'da 18'den sonra büyütülür, harita boşalmaz.
+const KT={keepBuffer:4,updateWhenIdle:false,maxZoom:20,maxNativeZoom:window.devicePixelRatio>1?18:19,detectRetina:true};
 const harita=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Harita: Esri, HERE, Garmin, OpenStreetMap katkıda bulunanlar'});
 const uydu=L.layerGroup([
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
