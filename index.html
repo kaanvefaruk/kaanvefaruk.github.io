@@ -162,10 +162,10 @@
         <path d="M0 176 V196 M80 176 V196 M160 176 V196 M240 176 V196 M320 176 V196 M400 176 V196 M480 176 V196 M560 176 V196 M640 176 V196 M720 176 V196 M800 176 V196 M880 176 V196 M960 176 V196 M1040 176 V196 M1120 176 V196" stroke="#8A8781" stroke-width="2"/>
         <!-- Kafe masası ve sandalyeleri -->
         <g id="masa" stroke="#F2F1EC" stroke-width="3">
-          <ellipse cx="760" cy="120" rx="34" ry="7"/>
-          <path d="M760 127 V176 M742 176 H778"/>
-          <path d="M704 104 V176 M704 140 H726 V176"/>
-          <path d="M816 104 V176 M816 140 H794 V176"/>
+          <ellipse cx="680" cy="120" rx="34" ry="7"/>
+          <path d="M680 127 V176 M662 176 H698"/>
+          <path d="M624 104 V176 M624 140 H646 V176"/>
+          <path d="M736 104 V176 M736 140 H714 V176"/>
         </g>
         <!-- Kaldırıma park etmiş araba (masanın sağında) -->
         <g id="park" stroke="#D9622B" stroke-width="3">
@@ -230,7 +230,7 @@
       if (!svg || !kat) return;
 
       var BEYAZ = '#F2F1EC', SARI = '#F2C230';
-      var T = 29.5;               // tüm döngü (sn)
+      var T = 9.6;                // tüm döngü (sn): biri çarparken sıradaki yaya çoktan yola çıkmış olur
       var ADIM = 56;              // bacağın bir yarım adımda aldığı yol
       var DUSME = 0.5;            // düşme süresi (sn)
 
@@ -249,10 +249,10 @@
 
       // Senaryolar. yol: [süre, konum]; carp: çarpma anı; sik: masadan güç bela geçiş aralığı
       var OYUN = [
-        { tur: 'tek',  bas: 0,    sure: 6.4, yol: [[0, -40], [3.4, 690], [3.65, 678]], carp: 3.4,  solma: 5.4, masaSars: [3.4], parkSars: [] },
-        { tur: 'aile', bas: 5.5,  sure: 6.9, yol: [[0, -80], [3.79, 640], [4.05, 629]], carp: 3.79, solma: 5.9, masaSars: [3.79], parkSars: [] },
-        { tur: 'tek',  bas: 12,   sure: 9,   yol: [[0, -40], [3.31, 672], [5.65, 830], [5.85, 874], [6.1, 862]], carp: 5.85, solma: 8,   sik: [3.31, 5.65], masaSars: [3.4, 4.5, 5.5], parkSars: [5.85] },
-        { tur: 'aile', bas: 19.5, sure: 9.4, yol: [[0, -80], [3.66, 616], [5.95, 776], [6.2, 824], [6.45, 812]], carp: 6.2, solma: 8.4, sik: [3.66, 5.95], masaSars: [3.7, 4.8, 5.8], parkSars: [6.2] }
+        { tur: 'tek',  bas: 0,    sure: 5.0, yol: [[0, -40], [3.02, 610], [3.27, 598]], carp: 3.02, solma: 4.22, masaSars: [3.02], parkSars: [] },
+        { tur: 'aile', bas: 2,    sure: 5.5, yol: [[0, -80], [3.37, 560], [3.63, 549]], carp: 3.37, solma: 4.77, masaSars: [3.37], parkSars: [] },
+        { tur: 'tek',  bas: 5.25, sure: 7.7, yol: [[0, -40], [2.94, 592], [5.2, 750], [5.78, 874], [6.03, 862]], carp: 5.78, solma: 7.0, sik: [2.94, 5.2], masaSars: [3.1, 4.2, 5.0], parkSars: [5.78] },
+        { tur: 'aile', bas: 7,    sure: 8.3, yol: [[0, -80], [3.24, 536], [5.53, 696], [6.2, 824], [6.45, 812]], carp: 6.2, solma: 7.6, sik: [3.24, 5.53], masaSars: [3.3, 4.4, 5.3], parkSars: [6.2] }
       ];
 
       // Çizimler (yerel koordinat: ayaklar y=174, gövde x=0)
@@ -322,7 +322,7 @@
           var titre = sik ? 1.5 * Math.sin(tau * 11) : 0;
           var a = 20 * agirlik * Math.sin(pos * Math.PI / ADIM);
           var carpmaSonrasi = sabit ? 0 : sinir((tau - o.carp) / 0.15, 0, 1);
-          var solma = sabit ? 1 : 1 - duzgun(tau, o.solma, o.solma + 0.9);
+          var solma = sabit ? 1 : 1 - duzgun(tau, o.solma, o.solma + 0.6);
           o.g.setAttribute('opacity', solma.toFixed(2));
           o.g.setAttribute('transform', 'translate(' + (pos + titre).toFixed(1) + ' 0)');
 
@@ -356,7 +356,7 @@
       // Dar ekranda (telefon) yalnızca masa ve arabanın olduğu bölgeyi sığdır, geniş ekranda tüm sahneyi göster
       function duzenle() {
         var w = svg.getBoundingClientRect().width;
-        if (w < 700) { svg.setAttribute('viewBox', '540 0 520 200'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); }
+        if (w < 700) { svg.setAttribute('viewBox', '490 0 570 200'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); }
         else { svg.setAttribute('viewBox', '0 0 1120 200'); svg.setAttribute('preserveAspectRatio', 'xMaxYMax slice'); }
       }
       duzenle();
