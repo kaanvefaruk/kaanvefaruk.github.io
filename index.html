@@ -12,25 +12,23 @@
   <meta name="description" content="İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital kaldırım atlası.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --zemin: #111111;
-      --cizgi: #2E2D2A;
-      --metin: #F2F1EC;
-      --ikincil: #B9B5AC;
-      --sari: #F2C230;
-      --yesil: #3F7D58;
-      --turuncu: #D9622B;
-      --gri: #8A8781;
+      --font: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --zemin: #111113;
+      --metin: #f5f5f7;
+      --ikincil: #a1a1a6;
+      --sari: #F2C230;                   /* yalnızca ana düğme ve "daralmış" durumu */
+      --odak: #4aa3ff;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
     body {
       background: var(--zemin);
       color: var(--metin);
-      font-family: "Inter", Arial, sans-serif;
-      line-height: 1.5;
+      font: 500 15px/1.47 var(--font);
+      -webkit-font-smoothing: antialiased;
       cursor: none;                      /* mercek imleç gibi davranır */
       -webkit-user-select: none; user-select: none;
     }
@@ -47,37 +45,28 @@
     /* Metnin okunması için alttan koyu gradyan */
     .gradyan {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(to top, rgba(17,17,17,.95) 0%, rgba(17,17,17,.86) 24%, rgba(17,17,17,.55) 46%, rgba(17,17,17,0) 74%);
+      background: linear-gradient(to top, rgba(17,17,19,.96) 0%, rgba(17,17,19,.84) 24%, rgba(17,17,19,.5) 46%, rgba(17,17,19,0) 74%);
     }
 
     /* Mercek */
     .mercek {
       position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none;
       width: var(--d, 230px); height: var(--d, 230px);
-      border: 2px solid var(--sari); border-radius: 50%;
-      box-shadow: 0 16px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4),
-        inset 0 0 22px rgba(255,255,255,.14), inset 0 -10px 26px rgba(0,0,0,.28);
+      border-radius: 50%;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 26px rgba(255,255,255,.1);
       opacity: 0; transition: opacity .8s ease .5s;
       will-change: transform;
     }
     .mercek.hazir { opacity: 1; }
-    .mercek::after {                      /* sağ altta sap */
-      content: ""; position: absolute;
-      left: calc(50% + var(--r, 115px) * 0.7071 - 6px); top: calc(50% + var(--r, 115px) * 0.7071 - 2px);
-      width: 12px; height: 70px; border-radius: 6px;
-      background: var(--sari); box-shadow: 0 0 0 1.5px var(--zemin);
-      transform-origin: 6px 0; transform: rotate(-45deg);
-    }
-
-    /* Sıvı cam: kenarda parlama çizgisi (mercek, düğme ve anahtar ortak) */
-    .mercek::before, .dugme::before, .anahtar::before {
+    /* Sıvı cam: kenarda parlama çizgisi (mercek ve anahtar ortak) */
+    .mercek::before, .anahtar::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       padding: var(--kalin, 1.5px);
       background: conic-gradient(from -45deg, rgba(255,255,255,.95), rgba(255,255,255,.12) 18%, rgba(255,255,255,.04) 34%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.04) 66%, rgba(255,255,255,.12) 82%, rgba(255,255,255,.95));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     }
-    .mercek::before { --kalin: 3px; }
+    .mercek::before { --kalin: 2px; }
 
     /* Üst çubuk */
     .ust {
@@ -87,67 +76,56 @@
     }
     .logo { display: block; flex: none; }
     .logo img { display: block; width: 178px; height: 36px; }
-    .bolgeler { font-size: 13px; color: var(--gri); letter-spacing: .04em; }
+    .bolgeler { font-size: 13px; color: var(--ikincil); }
 
     /* Metin bloğu */
     .metin {
       position: fixed; z-index: 3;
       left: max(28px, 4vw); right: max(28px, 4vw); bottom: max(28px, 5vh, env(safe-area-inset-bottom));
-      max-width: 920px;
+      max-width: 980px;
     }
-    h1 {
-      font-family: "Poppins", Arial, sans-serif; font-weight: 600;
-      font-size: clamp(46px, 10vw, 128px); line-height: 1; letter-spacing: -0.03em;
-    }
-    h1 span { color: var(--sari); }
-    .aciklama { margin-top: 18px; font-size: clamp(15px, 1.5vw, 19px); color: var(--ikincil); max-width: 52em; }
+    h1 { font-size: clamp(46px, 8.6vw, 116px); font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+    .aciklama { margin-top: 20px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; letter-spacing: -.01em; color: var(--ikincil); max-width: 34em; text-wrap: balance; }
     .dugme {
-      position: relative;
-      display: inline-flex; align-items: center; gap: 16px; margin-top: 26px;
-      padding: 7px 7px 7px 26px; border-radius: 999px;
-      background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0) 55%), rgba(242,194,48,.94); color: var(--zemin); text-decoration: none;
-      -webkit-backdrop-filter: blur(6px) saturate(1.6); backdrop-filter: blur(6px) saturate(1.6);
-      box-shadow: inset 0 -5px 12px rgba(170,118,0,.16), 0 8px 26px rgba(0,0,0,.35);
-      font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 17px;
-      transition: transform .18s ease, box-shadow .18s ease;
+      display: inline-flex; align-items: center; gap: 8px; min-height: 50px; margin-top: 28px;
+      padding: 0 20px 0 24px; border-radius: 999px;
+      background: var(--sari); color: #1d1d1f; text-decoration: none;
+      font-weight: 600; font-size: 17px; letter-spacing: -.01em;
+      transition: transform .18s ease, background .18s ease;
     }
-    .dugme .ok {
-      width: 40px; height: 40px; border-radius: 50%; background: var(--zemin); color: var(--sari);
-      display: grid; place-items: center; font-size: 19px; line-height: 1;
-    }
-    .dugme:hover { transform: translateY(-2px); box-shadow: inset 0 -5px 12px rgba(170,118,0,.16), 0 0 0 6px rgba(242,194,48,.16), 0 10px 32px rgba(242,194,48,.28); }
-    .dugme:focus-visible { outline: 3px solid var(--metin); outline-offset: 4px; }
-    .ipucu { margin-top: 18px; font-size: 14px; color: var(--ikincil); }
-    .not { margin-top: 4px; font-size: 12px; color: var(--gri); }
+    .dugme svg { width: 15px; height: 15px; }
+    .dugme:hover { background: #ffd24a; }
+    .dugme:active { transform: scale(.97); }
+    a:focus-visible { outline: 3px solid var(--odak); outline-offset: 4px; }
+    .not { margin-top: 24px; font-size: 13px; color: var(--ikincil); }
 
     /* Durum anahtarı */
     .anahtar {
       position: fixed; z-index: 3; right: max(28px, 3vw); bottom: max(28px, 5vh);
-      list-style: none; display: flex; flex-direction: column; gap: 9px;
-      padding: 16px 20px; border-radius: 20px;
-      background: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.02) 60%), rgba(17,17,17,.46);
-      -webkit-backdrop-filter: blur(7px) saturate(1.7); backdrop-filter: blur(7px) saturate(1.7);
-      box-shadow: inset 0 0 18px rgba(255,255,255,.06), 0 14px 36px rgba(0,0,0,.45);
-      font-size: 13px; color: var(--metin);
+      list-style: none; display: flex; gap: 18px;
+      padding: 13px 20px; border-radius: 999px;
+      background: rgba(44,44,46,.5);
+      -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7);
+      box-shadow: 0 14px 36px rgba(0,0,0,.35);
+      font-size: 13px; font-weight: 600; color: var(--metin);
     }
-    .anahtar li { display: flex; align-items: center; gap: 10px; }
-    .anahtar svg { width: 18px; height: 18px; flex: none; }
+    .anahtar li { display: flex; align-items: center; gap: 6px; }
+    .anahtar svg { width: 16px; height: 16px; flex: none; }
 
     /* Açılışta sırayla yumuşak belirme */
     .b { opacity: 0; transform: translateY(14px); animation: belir .9s cubic-bezier(.2, .7, .2, 1) forwards; }
     @keyframes belir { to { opacity: 1; transform: none; } }
     .b1 { animation-delay: .45s; } .b2 { animation-delay: .65s; } .b3 { animation-delay: .85s; }
-    .b4 { animation-delay: 1.05s; } .b5 { animation-delay: 1.15s; }
+    .b4 { animation-delay: 1.05s; }
     .anahtar { animation: belir .9s cubic-bezier(.2, .7, .2, 1) 1.1s backwards; }
 
     @media (max-width: 700px) {
       .bolgeler, .anahtar { display: none; }
-      .dugme { font-size: 16px; }
     }
+    /* Orta genişlikte anahtar metnin üstüne binmesin */
+    @media (min-width: 701px) and (max-width: 1000px) { .anahtar { top: 78px; bottom: auto; } }
     @media (prefers-reduced-transparency: reduce) {
-      .dugme, .anahtar { -webkit-backdrop-filter: none; backdrop-filter: none; }
-      .dugme { background: var(--sari); }
-      .anahtar { background: var(--zemin); }
+      .anahtar { -webkit-backdrop-filter: none; backdrop-filter: none; background: #2c2c2e; }
     }
     @media (prefers-reduced-motion: reduce) {
       .c { animation: none; stroke-dashoffset: 0; }
@@ -173,18 +151,17 @@
   </header>
 
   <main class="metin">
-    <h1 class="b b1">Kaldırım <span>kimin?</span></h1>
+    <h1 class="b b1">Kaldırım<br>kimin?</h1>
     <p class="aciklama b b2">İzmir’in kaldırımlarını fotoğraflar, gözlemler ve hikâyelerle belgeleyen dijital kaldırım atlası.</p>
-    <a class="dugme b b3" href="atlas.html">Atlası aç <span class="ok" aria-hidden="true">→</span></a>
-    <p class="ipucu b b4">Merceği gezdir, sokağına yakından bak.</p>
-    <p class="not b b5">Haritadaki sokaklar ve durumlar hayali bir örnektir.</p>
+    <a class="dugme b b3" href="atlas.html">Atlası aç<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <p class="not b b4">Merceği gezdir, sokağına yakından bak. Haritadaki sokaklar ve durumlar hayali bir örnektir.</p>
   </main>
 
   <ul class="anahtar" aria-label="Kaldırım durumu anahtarı">
     <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6" fill="#3F7D58"/></svg>Açık</li>
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0 -7.5 L7.5 0 L0 7.5 L-7.5 0 Z" fill="#F2C230" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/></svg>Daralmış</li>
+    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M0 -7.5 L7.5 0 L0 7.5 L-7.5 0 Z" fill="#F2C230" /></svg>Daralmış</li>
     <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><rect x="-6" y="-6" width="12" height="12" fill="#D9622B"/></svg>Kapalı</li>
-    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5.5" fill="none" stroke="#8A8781" stroke-width="2"/></svg>Gözlenmedi</li>
+    <li><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="5.5" fill="none" stroke="#a1a1a6" stroke-width="2"/></svg>Gözlenmedi</li>
   </ul>
 
   <script>
@@ -265,32 +242,32 @@
       for (var u3 = W + 50; u3 >= -50; u3 -= 25) { deniz += 'L' + u3 + ' ' + f(Math.max(-60, kiyiY(u3))); }
       deniz += 'L-60 -60Z';
 
-      /* Yol ortası sarı kesikli şeritler */
+      /* Yol ortası kesikli şeritler */
       var dikey = '', yatay = '';
       yolX.forEach(function (v) { dikey += 'M' + f(v) + ' -20V' + (H + 20); });
       yolY.forEach(function (v) { yatay += 'M-20 ' + f(v) + 'H' + (W + 20); });
 
       /* 1) Taban katman: yalnızca ince dış hatlar */
       document.getElementById('taban').innerHTML =
-        '<g fill="none" stroke="#2E2D2A" stroke-width="1.4" stroke-linejoin="round">' + tabanYol +
+        '<g fill="none" stroke="#2c2c2f" stroke-width="1.4" stroke-linejoin="round">' + tabanYol +
         '<path class="c" pathLength="1" d="' + kiyi + '" style="animation-delay:.2s"/></g>';
 
       /* 2) Detay katman: yollar, bloklar, kaldırımlar, işaretler, deniz */
       document.getElementById('detay').innerHTML =
-        '<rect width="' + W + '" height="' + H + '" fill="#262522"/>' +
-        '<path d="' + dikey + yatay + '" fill="none" stroke="#F2C230" stroke-width="1.6" stroke-dasharray="9 9" opacity=".85"/>' +
-        '<path d="' + blokA + '" fill="#D9D5CA"/><path d="' + blokB + '" fill="#CCC7BA"/>' +
-        '<path d="' + deniz + '" fill="#24414A"/>' +
-        '<path d="' + kiyi + '" fill="none" stroke="#6F96A1" stroke-width="2"/>' +
-        '<path d="' + yol + '" fill="none" stroke="#CFCBBF" stroke-width="9"/>' +
+        '<rect width="' + W + '" height="' + H + '" fill="#2f2f33"/>' +
+        '<path d="' + dikey + yatay + '" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="9 9" opacity=".16"/>' +
+        '<path d="' + blokA + '" fill="#66666b"/><path d="' + blokB + '" fill="#5c5c61"/>' +
+        '<path d="' + deniz + '" fill="#22374d"/>' +
+        '<path d="' + kiyi + '" fill="none" stroke="#34495e" stroke-width="2"/>' +
+        '<path d="' + yol + '" fill="none" stroke="#77777d" stroke-width="9"/>' +
         '<g fill="none" stroke-width="5" stroke-linecap="square">' +
           '<path d="' + kenar[0] + '" stroke="#3F7D58"/>' +
           '<path d="' + kenar[1] + '" stroke="#F2C230"/>' +
           '<path d="' + kenar[2] + '" stroke="#D9622B"/>' +
           '<path d="' + kenar[3] + '" stroke="#8A8781" stroke-linecap="butt" stroke-dasharray="5 5"/>' +
         '</g>' +
-        '<path d="' + masa + '" fill="#262522" stroke="#F2F1EC" stroke-width="1.4"/>' +
-        '<path d="' + beyaz + '" fill="#F2F1EC" stroke="#111111" stroke-width="1"/>' +
+        '<path d="' + masa + '" fill="#29292c" stroke="#c7c7cc" stroke-width="1.2"/>' +
+        '<path d="' + beyaz + '" fill="#ffffff"/>' +
         '<path d="' + sek[0] + '" fill="#3F7D58"/>' +
         '<path d="' + sek[1] + '" fill="#F2C230" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>' +
         '<path d="' + sek[2] + '" fill="#D9622B"/>' +
@@ -403,8 +380,7 @@
       }
 
       cam(halkaEl, { kenar: 46, guc: 34, renk: 0.09 });
-      cam(document.querySelector('.anahtar'), { kenar: 20, guc: 26, css: 'blur(2px) saturate(1.7)' });
-      cam(document.querySelector('.dugme'), { kenar: 22, guc: 24, css: 'blur(2px) saturate(1.6) brightness(1.25)' });
+      cam(document.querySelector('.anahtar'), { kenar: 16, guc: 20, css: 'blur(8px) saturate(1.7)' });
     })();
   </script>
 </body>
