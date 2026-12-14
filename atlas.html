@@ -47,15 +47,20 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px Poppins,Arial,sans-serif;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;border:2px solid var(--sari);cursor:pointer}
 .bpill:hover .pill,.bpill:focus-visible .pill{background:var(--sari);color:var(--ink);border-color:var(--ink)}
 .bpill:focus-visible .pill{outline:3px solid var(--turuncu);outline-offset:3px}
-.zoom{z-index:1000;position:absolute;right:16px;top:16px;display:flex;flex-direction:column;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
-.zb{width:44px;height:44px;border:0;background:var(--card);color:var(--ink);font:600 22px Poppins,Arial,sans-serif;cursor:pointer}
-.zb+.zb{border-top:1.5px solid var(--line)}
-.kat{z-index:1000;position:absolute;right:72px;top:16px;display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
-.kat button{font:600 14px Poppins,Arial,sans-serif;min-height:44px;padding:6px 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
-.kat button+button{border-left:1.5px solid var(--line)}
+/* Sıvı cam: haritanın üstünde yüzen denetimler */
+.zoom,.kat,.legend{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.04) 60%),rgba(251,250,246,.46);-webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(1.08);backdrop-filter:blur(7px) saturate(1.5) brightness(1.08);box-shadow:inset 0 0 14px rgba(255,255,255,.35),0 0 0 1px rgba(22,22,22,.28),0 8px 24px rgba(22,22,22,.22)}
+.zoom::before,.kat::before,.legend::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;padding:1.5px;background:conic-gradient(from -45deg,#fff,rgba(255,255,255,.25) 20%,rgba(255,255,255,.1) 36%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.1) 64%,rgba(255,255,255,.25) 80%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(prefers-reduced-transparency:reduce){.zoom,.kat,.legend{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.zoom{z-index:1000;position:absolute;right:16px;top:16px;display:flex;flex-direction:column;border-radius:16px;overflow:hidden}
+.zb{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font:600 22px Poppins,Arial,sans-serif;cursor:pointer}
+.zb+.zb{border-top:1px solid rgba(22,22,22,.18)}
+.zb:hover{background:rgba(255,255,255,.45)}
+.kat{z-index:1000;position:absolute;right:72px;top:16px;display:flex;border-radius:16px;overflow:hidden}
+.kat button{font:600 14px Poppins,Arial,sans-serif;min-height:44px;padding:6px 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.kat button+button{border-left:1px solid rgba(22,22,22,.18)}
 .kat button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .kat button:focus-visible{outline:3px solid var(--turuncu);outline-offset:-3px}
-.legend{z-index:1000;position:absolute;left:16px;bottom:28px;display:flex;flex-wrap:wrap;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px}
+.legend{z-index:1000;position:absolute;left:16px;bottom:28px;display:flex;flex-wrap:wrap;gap:14px;border-radius:16px;padding:12px 16px;font-size:13px}
 .legend span{display:flex;align-items:center;gap:6px}
 .panel{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--bg);overflow-y:auto}
 .empty{color:var(--soft)}
@@ -441,6 +446,58 @@ document.getElementById('zout').onclick=()=>map.zoomOut();
 document.getElementById('zreset').onclick=()=>tumBolgeler();
 
 yenileUst();draw();tumPanel();
+
+/* Sıvı cam: kenarda ışık kırılması. Cam kenarına yaklaşan piksel, içeriden kaydırılarak okunur.
+   backdrop-filter içinde SVG filtresini yalnızca Chromium destekler; diğer tarayıcılarda CSS'teki bulanık cam kalır. */
+var camKirilir = !!(navigator.userAgentData && navigator.userAgentData.brands.some(function (b) { return b.brand === 'Chromium'; })) &&
+  !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+function cam(el, ayar) {            /* ayar: kenar (px), guc (px), css (ek filtreler), renk (renk saçılması) */
+  if (!el || !camKirilir) return;
+  var NS = 'http://www.w3.org/2000/svg', id = 'cam-' + (cam.n = (cam.n || 0) + 1), sonW = 0, sonH = 0;
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;pointer-events:none';
+  document.body.appendChild(svg);
+  function kur() {
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h || (w === sonW && h === sonH)) return;
+    sonW = w; sonH = h;
+    var kos = getComputedStyle(el).borderTopLeftRadius, r = parseFloat(kos) || 0;
+    if (kos.indexOf('%') > 0) r = r / 100 * w;
+    r = Math.min(r, w / 2, h / 2);
+    var kenar = Math.min(ayar.kenar, w / 2, h / 2);
+    var tuval = document.createElement('canvas'); tuval.width = w; tuval.height = h;
+    var c = tuval.getContext('2d'), veri = c.createImageData(w, h), d = veri.data, i = 0;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
+      var px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+      var qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r), nx = 0, ny = 0, u;
+      if (qx > 0 && qy > 0) { u = Math.sqrt(qx * qx + qy * qy) || 1; nx = qx / u; ny = qy / u; u -= r; }
+      else if (qx > qy) { nx = 1; u = qx - r; } else { ny = 1; u = qy - r; }
+      var t = Math.max(0, Math.min(1, 1 + u / kenar)), m = 1 - Math.sqrt(1 - t * t);   /* yuvarlak cam kenarı profili */
+      d[i] = 128 - 127 * m * nx * (px < 0 ? -1 : 1);
+      d[i + 1] = 128 - 127 * m * ny * (py < 0 ? -1 : 1);
+      d[i + 2] = 128; d[i + 3] = 255;
+    }
+    c.putImageData(veri, 0, 0);
+    var kay = function (guc, ad) { return '<feDisplacementMap in="SourceGraphic" in2="harita" scale="' + (2 * guc) + '" xChannelSelector="R" yChannelSelector="G" result="' + ad + '"/>'; };
+    var kanal = function (ad, m) { return '<feColorMatrix in="' + ad + '" type="matrix" values="' + m + ' 0 0 0 1 0" result="' + ad + '"/>'; };
+    var ic = ayar.renk
+      ? kay(ayar.guc, 'k') + kanal('k', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0') +
+        kay(ayar.guc * (1 - ayar.renk), 'y') + kanal('y', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0') +
+        kay(ayar.guc * (1 - 2 * ayar.renk), 'm') + kanal('m', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0') +
+        '<feBlend in="k" in2="y" mode="screen" result="ky"/><feBlend in="ky" in2="m" mode="screen"/>'
+      : kay(ayar.guc, 'k');
+    svg.innerHTML = '<filter id="' + id + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '" color-interpolation-filters="sRGB">' +
+      '<feImage href="' + tuval.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="harita"/>' + ic + '</filter>';
+    el.style.backdropFilter = 'url(#' + id + ')' + (ayar.css ? ' ' + ayar.css : '');
+  }
+  kur();
+  new ResizeObserver(kur).observe(el);
+}
+
+cam(document.querySelector('.zoom'),{kenar:15,guc:16,css:'blur(1.2px) saturate(1.5) brightness(1.08)'});
+cam(kat,{kenar:15,guc:16,css:'blur(1.2px) saturate(1.5) brightness(1.08)'});
+cam(document.getElementById('legend'),{kenar:16,guc:18,css:'blur(1.2px) saturate(1.5) brightness(1.08)'});
 }
 </script>
 </body>

@@ -55,7 +55,8 @@
       position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none;
       width: var(--d, 230px); height: var(--d, 230px);
       border: 2px solid var(--sari); border-radius: 50%;
-      box-shadow: 0 16px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4);
+      box-shadow: 0 16px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4),
+        inset 0 0 22px rgba(255,255,255,.14), inset 0 -10px 26px rgba(0,0,0,.28);
       opacity: 0; transition: opacity .8s ease .5s;
       will-change: transform;
     }
@@ -67,6 +68,16 @@
       background: var(--sari); box-shadow: 0 0 0 1.5px var(--zemin);
       transform-origin: 6px 0; transform: rotate(-45deg);
     }
+
+    /* Sıvı cam: kenarda parlama çizgisi (mercek, düğme ve anahtar ortak) */
+    .mercek::before, .dugme::before, .anahtar::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      padding: var(--kalin, 1.5px);
+      background: conic-gradient(from -45deg, rgba(255,255,255,.95), rgba(255,255,255,.12) 18%, rgba(255,255,255,.04) 34%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.04) 66%, rgba(255,255,255,.12) 82%, rgba(255,255,255,.95));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    .mercek::before { --kalin: 3px; }
 
     /* Üst çubuk */
     .ust {
@@ -91,9 +102,12 @@
     h1 span { color: var(--sari); }
     .aciklama { margin-top: 18px; font-size: clamp(15px, 1.5vw, 19px); color: var(--ikincil); max-width: 52em; }
     .dugme {
+      position: relative;
       display: inline-flex; align-items: center; gap: 16px; margin-top: 26px;
       padding: 7px 7px 7px 26px; border-radius: 999px;
-      background: var(--sari); color: var(--zemin); text-decoration: none;
+      background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0) 55%), rgba(242,194,48,.94); color: var(--zemin); text-decoration: none;
+      -webkit-backdrop-filter: blur(6px) saturate(1.6); backdrop-filter: blur(6px) saturate(1.6);
+      box-shadow: inset 0 -5px 12px rgba(170,118,0,.16), 0 8px 26px rgba(0,0,0,.35);
       font-family: "Poppins", Arial, sans-serif; font-weight: 600; font-size: 17px;
       transition: transform .18s ease, box-shadow .18s ease;
     }
@@ -101,7 +115,7 @@
       width: 40px; height: 40px; border-radius: 50%; background: var(--zemin); color: var(--sari);
       display: grid; place-items: center; font-size: 19px; line-height: 1;
     }
-    .dugme:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px rgba(242,194,48,.16), 0 10px 32px rgba(242,194,48,.28); }
+    .dugme:hover { transform: translateY(-2px); box-shadow: inset 0 -5px 12px rgba(170,118,0,.16), 0 0 0 6px rgba(242,194,48,.16), 0 10px 32px rgba(242,194,48,.28); }
     .dugme:focus-visible { outline: 3px solid var(--metin); outline-offset: 4px; }
     .ipucu { margin-top: 18px; font-size: 14px; color: var(--ikincil); }
     .not { margin-top: 4px; font-size: 12px; color: var(--gri); }
@@ -110,8 +124,11 @@
     .anahtar {
       position: fixed; z-index: 3; right: max(28px, 3vw); bottom: max(28px, 5vh);
       list-style: none; display: flex; flex-direction: column; gap: 9px;
-      padding: 14px 18px; border: 1px solid var(--cizgi); border-radius: 12px; background: rgba(17,17,17,.78);
-      font-size: 13px; color: var(--ikincil);
+      padding: 16px 20px; border-radius: 20px;
+      background: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.02) 60%), rgba(17,17,17,.46);
+      -webkit-backdrop-filter: blur(7px) saturate(1.7); backdrop-filter: blur(7px) saturate(1.7);
+      box-shadow: inset 0 0 18px rgba(255,255,255,.06), 0 14px 36px rgba(0,0,0,.45);
+      font-size: 13px; color: var(--metin);
     }
     .anahtar li { display: flex; align-items: center; gap: 10px; }
     .anahtar svg { width: 18px; height: 18px; flex: none; }
@@ -126,6 +143,11 @@
     @media (max-width: 700px) {
       .bolgeler, .anahtar { display: none; }
       .dugme { font-size: 16px; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .dugme, .anahtar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .dugme { background: var(--sari); }
+      .anahtar { background: var(--zemin); }
     }
     @media (prefers-reduced-motion: reduce) {
       .c { animation: none; stroke-dashoffset: 0; }
@@ -331,6 +353,58 @@
       });
 
       uyan();
+
+      /* Sıvı cam: kenarda ışık kırılması. Cam kenarına yaklaşan piksel, içeriden kaydırılarak okunur.
+         backdrop-filter içinde SVG filtresini yalnızca Chromium destekler; diğer tarayıcılarda CSS'teki bulanık cam kalır. */
+      var camKirilir = !!(navigator.userAgentData && navigator.userAgentData.brands.some(function (b) { return b.brand === 'Chromium'; })) &&
+        !window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+      function cam(el, ayar) {            /* ayar: kenar (px), guc (px), css (ek filtreler), renk (renk saçılması) */
+        if (!el || !camKirilir) return;
+        var NS = 'http://www.w3.org/2000/svg', id = 'cam-' + (cam.n = (cam.n || 0) + 1), sonW = 0, sonH = 0;
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;pointer-events:none';
+        document.body.appendChild(svg);
+        function kur() {
+          var w = el.offsetWidth, h = el.offsetHeight;
+          if (!w || !h || (w === sonW && h === sonH)) return;
+          sonW = w; sonH = h;
+          var kos = getComputedStyle(el).borderTopLeftRadius, r = parseFloat(kos) || 0;
+          if (kos.indexOf('%') > 0) r = r / 100 * w;
+          r = Math.min(r, w / 2, h / 2);
+          var kenar = Math.min(ayar.kenar, w / 2, h / 2);
+          var tuval = document.createElement('canvas'); tuval.width = w; tuval.height = h;
+          var c = tuval.getContext('2d'), veri = c.createImageData(w, h), d = veri.data, i = 0;
+          for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, i += 4) {
+            var px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+            var qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r), nx = 0, ny = 0, u;
+            if (qx > 0 && qy > 0) { u = Math.sqrt(qx * qx + qy * qy) || 1; nx = qx / u; ny = qy / u; u -= r; }
+            else if (qx > qy) { nx = 1; u = qx - r; } else { ny = 1; u = qy - r; }
+            var t = Math.max(0, Math.min(1, 1 + u / kenar)), m = 1 - Math.sqrt(1 - t * t);   /* yuvarlak cam kenarı profili */
+            d[i] = 128 - 127 * m * nx * (px < 0 ? -1 : 1);
+            d[i + 1] = 128 - 127 * m * ny * (py < 0 ? -1 : 1);
+            d[i + 2] = 128; d[i + 3] = 255;
+          }
+          c.putImageData(veri, 0, 0);
+          var kay = function (guc, ad) { return '<feDisplacementMap in="SourceGraphic" in2="harita" scale="' + (2 * guc) + '" xChannelSelector="R" yChannelSelector="G" result="' + ad + '"/>'; };
+          var kanal = function (ad, m) { return '<feColorMatrix in="' + ad + '" type="matrix" values="' + m + ' 0 0 0 1 0" result="' + ad + '"/>'; };
+          var ic = ayar.renk
+            ? kay(ayar.guc, 'k') + kanal('k', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0') +
+              kay(ayar.guc * (1 - ayar.renk), 'y') + kanal('y', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0') +
+              kay(ayar.guc * (1 - 2 * ayar.renk), 'm') + kanal('m', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0') +
+              '<feBlend in="k" in2="y" mode="screen" result="ky"/><feBlend in="ky" in2="m" mode="screen"/>'
+            : kay(ayar.guc, 'k');
+          svg.innerHTML = '<filter id="' + id + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '" color-interpolation-filters="sRGB">' +
+            '<feImage href="' + tuval.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="harita"/>' + ic + '</filter>';
+          el.style.backdropFilter = 'url(#' + id + ')' + (ayar.css ? ' ' + ayar.css : '');
+        }
+        kur();
+        new ResizeObserver(kur).observe(el);
+      }
+
+      cam(halkaEl, { kenar: 46, guc: 34, renk: 0.09 });
+      cam(document.querySelector('.anahtar'), { kenar: 20, guc: 26, css: 'blur(2px) saturate(1.7)' });
+      cam(document.querySelector('.dugme'), { kenar: 22, guc: 24, css: 'blur(2px) saturate(1.6) brightness(1.25)' });
     })();
   </script>
 </body>
