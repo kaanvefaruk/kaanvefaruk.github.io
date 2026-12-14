@@ -94,72 +94,6 @@
     /* Kaldırım sahnesi */
     .sahne { position: relative; height: 200px; margin-top: 56px; }
     .sahne svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; }
-    /* Döngü 10 sn: yaya ve bebek arabası masaya yürür (%0-60), çarpar, düşer (%60-68), yerde kalır, kaybolur (%82-92) */
-    .yaya { animation: yaya-yuru 10s linear infinite; }
-    .dus-y { transform-origin: 40px 174px; animation: yaya-dus 10s linear infinite; }
-    .araba { animation: araba-yuru 10s linear infinite; animation-delay: -4s; }
-    .dus-a { transform-origin: 54px 175px; animation: araba-dus 10s linear infinite; animation-delay: -4s; }
-    .masa { animation: masa-sars 10s linear infinite; }
-    @keyframes yaya-yuru {
-      0% { transform: translateX(-120px); opacity: 0; }
-      2% { opacity: 1; }
-      60% { transform: translateX(650px); animation-timing-function: ease-out; }
-      68%, 100% { transform: translateX(625px); }
-      82% { opacity: 1; }
-      92%, 100% { opacity: 0; }
-    }
-    @keyframes yaya-dus {
-      0%, 60% { transform: rotate(0deg); animation-timing-function: ease-in; }
-      68%, 100% { transform: rotate(-90deg); }
-    }
-    @keyframes araba-yuru {
-      0% { transform: translateX(-120px); opacity: 0; }
-      2% { opacity: 1; }
-      60% { transform: translateX(624px); animation-timing-function: ease-out; }
-      68%, 100% { transform: translateX(608px); }
-      82% { opacity: 1; }
-      92%, 100% { opacity: 0; }
-    }
-    @keyframes araba-dus {
-      0%, 60% { transform: translateY(0) rotate(0deg); animation-timing-function: ease-in; }
-      68%, 100% { transform: translateY(-39px) rotate(-90deg); }
-    }
-    @keyframes masa-sars {
-      0%, 19% { transform: translateX(0); }
-      20% { transform: translateX(5px); }
-      22% { transform: translateX(-4px); }
-      24% { transform: translateX(2px); }
-      26%, 59% { transform: translateX(0); }
-      60% { transform: translateX(5px); }
-      62% { transform: translateX(-4px); }
-      64% { transform: translateX(2px); }
-      66%, 100% { transform: translateX(0); }
-    }
-    .bacak1 { transform-origin: 0 0; animation: adim1 10s ease-in-out infinite; }
-    .bacak2 { transform-origin: 0 0; animation: adim2 10s ease-in-out infinite; }
-    @keyframes adim1 {
-      0% { transform: rotate(-18deg); }
-      8% { transform: rotate(18deg); }
-      16% { transform: rotate(-18deg); }
-      24% { transform: rotate(18deg); }
-      32% { transform: rotate(-18deg); }
-      40% { transform: rotate(18deg); }
-      48% { transform: rotate(-18deg); }
-      56% { transform: rotate(18deg); }
-      60%, 100% { transform: rotate(0deg); }
-    }
-    @keyframes adim2 {
-      0% { transform: rotate(18deg); }
-      8% { transform: rotate(-18deg); }
-      16% { transform: rotate(18deg); }
-      24% { transform: rotate(-18deg); }
-      32% { transform: rotate(18deg); }
-      40% { transform: rotate(-18deg); }
-      48% { transform: rotate(18deg); }
-      56% { transform: rotate(-18deg); }
-      60%, 100% { transform: rotate(0deg); }
-    }
-
     /* Bölümler */
     section.bolum { padding: 88px 0; }
     h2 {
@@ -191,8 +125,6 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .slogan span:first-child { opacity: 1; }
-      .yaya { transform: translateX(300px); }
-      .araba { transform: translateX(500px); }
     }
   </style>
 </head>
@@ -223,39 +155,27 @@
     </div>
 
     <div class="sahne" aria-hidden="true">
-      <svg viewBox="0 0 1120 200" preserveAspectRatio="xMidYMax slice" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 1120 200" preserveAspectRatio="xMaxYMax slice" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <!-- Yol ve kaldırım -->
         <path d="M0 196 H1120" stroke="#F2F1EC" stroke-width="3"/>
         <path d="M0 176 H1120" stroke="#F2F1EC" stroke-width="3"/>
         <path d="M0 176 V196 M80 176 V196 M160 176 V196 M240 176 V196 M320 176 V196 M400 176 V196 M480 176 V196 M560 176 V196 M640 176 V196 M720 176 V196 M800 176 V196 M880 176 V196 M960 176 V196 M1040 176 V196 M1120 176 V196" stroke="#8A8781" stroke-width="2"/>
-        <!-- Kafe masası -->
-        <g class="masa" stroke="#F2F1EC" stroke-width="3">
+        <!-- Kafe masası ve sandalyeleri -->
+        <g id="masa" stroke="#F2F1EC" stroke-width="3">
           <ellipse cx="760" cy="120" rx="34" ry="7"/>
           <path d="M760 127 V176 M742 176 H778"/>
           <path d="M704 104 V176 M704 140 H726 V176"/>
           <path d="M816 104 V176 M816 140 H794 V176"/>
         </g>
-        <!-- Yürüyen yaya -->
-        <g class="yaya">
-          <g class="dus-y">
-            <g stroke="#F2F1EC" stroke-width="3">
-              <circle cx="40" cy="92" r="10"/>
-              <path d="M40 102 V140 M40 114 L26 132 M40 114 L54 130"/>
-              <g transform="translate(40 140)"><path class="bacak1" d="M0 0 L0 34"/></g>
-              <g transform="translate(40 140)"><path class="bacak2" d="M0 0 L0 34"/></g>
-            </g>
-          </g>
+        <!-- Kaldırıma park etmiş araba (masanın sağında) -->
+        <g id="park" stroke="#D9622B" stroke-width="3">
+          <path d="M888 162 V148 Q888 142 896 141 L916 138 L934 121 Q936 118 941 118 H985 Q990 118 993 121 L1008 138 L1026 141 Q1034 142 1034 148 V162 Z" fill="#161616"/>
+          <path d="M940 124 L926 138 H962 V124 Z M968 124 V138 H1002 L988 124 Z"/>
+          <circle cx="918" cy="166" r="10" fill="#161616"/>
+          <circle cx="1004" cy="166" r="10" fill="#161616"/>
         </g>
-        <!-- Bebek arabası -->
-        <g class="araba">
-          <g class="dus-a">
-            <g stroke="#F2C230" stroke-width="3">
-              <path d="M10 124 H66 L58 158 H18 Z M66 124 L80 104"/>
-              <circle cx="24" cy="166" r="9"/>
-              <circle cx="54" cy="166" r="9"/>
-            </g>
-          </g>
-        </g>
+        <!-- Yürüyenler: animasyon betiği buraya çizer -->
+        <g id="oyuncular"></g>
       </svg>
     </div>
   </section>
@@ -300,5 +220,162 @@
       <p>NMED 4201 Bitirme Projesi</p>
     </div>
   </footer>
+  <script>
+    /* Kaldırım sahnesi: yayalar, anne-baba ve bebek arabası yürür; kimi masaya, kimi masayı güç bela geçip park etmiş arabaya çarpar ve düşer. */
+    (function () {
+      var svg = document.querySelector('.sahne svg');
+      var kat = document.getElementById('oyuncular');
+      var masa = document.getElementById('masa');
+      var park = document.getElementById('park');
+      if (!svg || !kat) return;
+
+      var BEYAZ = '#F2F1EC', SARI = '#F2C230';
+      var T = 29.5;               // tüm döngü (sn)
+      var ADIM = 56;              // bacağın bir yarım adımda aldığı yol
+      var DUSME = 0.5;            // düşme süresi (sn)
+
+      var sinir = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+      var duzgun = function (t, a, b) { return sinir((t - a) / (b - a), 0, 1); };
+      var kf = function (t, p) {
+        if (t <= p[0][0]) return p[0][1];
+        for (var i = 1; i < p.length; i++) {
+          if (t <= p[i][0]) {
+            var u = (t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]);
+            return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u;
+          }
+        }
+        return p[p.length - 1][1];
+      };
+
+      // Senaryolar. yol: [süre, konum]; carp: çarpma anı; sik: masadan güç bela geçiş aralığı
+      var OYUN = [
+        { tur: 'tek',  bas: 0,    sure: 6.4, yol: [[0, -40], [3.4, 690], [3.65, 678]], carp: 3.4,  solma: 5.4, masaSars: [3.4], parkSars: [] },
+        { tur: 'aile', bas: 5.5,  sure: 6.9, yol: [[0, -80], [3.79, 640], [4.05, 629]], carp: 3.79, solma: 5.9, masaSars: [3.79], parkSars: [] },
+        { tur: 'tek',  bas: 12,   sure: 9,   yol: [[0, -40], [3.31, 672], [5.65, 830], [5.85, 874], [6.1, 862]], carp: 5.85, solma: 8,   sik: [3.31, 5.65], masaSars: [3.4, 4.5, 5.5], parkSars: [5.85] },
+        { tur: 'aile', bas: 19.5, sure: 9.4, yol: [[0, -80], [3.66, 616], [5.95, 776], [6.2, 824], [6.45, 812]], carp: 6.2, solma: 8.4, sik: [3.66, 5.95], masaSars: [3.7, 4.8, 5.8], parkSars: [6.2] }
+      ];
+
+      // Çizimler (yerel koordinat: ayaklar y=174, gövde x=0)
+      function insan(anne, kollarSapta) {
+        var kafa = anne ? '<circle cx="0" cy="96" r="9"/><circle cx="-8" cy="90" r="4"/>' : '<circle cx="0" cy="92" r="10"/>';
+        var govde = anne ? '<path d="M0 105 V138 M0 122 L-12 150 H12 Z"/>' : '<path d="M0 102 V140"/>';
+        var omuz = anne ? 115 : 114, kalca = anne ? 138 : 140, bacak = anne ? 36 : 34;
+        var kol = kollarSapta
+          ? '<path d="M0 ' + omuz + ' L' + kollarSapta[0] + ' ' + kollarSapta[1] + ' M0 ' + (omuz + 3) + ' L' + kollarSapta[0] + ' ' + (kollarSapta[1] + 2) + '"/>'
+          : '<g transform="translate(0 ' + omuz + ')"><path data-k="1" d="M0 0 V22"/></g><g transform="translate(0 ' + omuz + ')"><path data-k="2" d="M0 0 V22"/></g>';
+        return '<g stroke="' + BEYAZ + '" stroke-width="3">' + kafa + govde + kol +
+          '<g transform="translate(0 ' + kalca + ')"><path data-b="1" d="M0 0 V' + bacak + '"/></g>' +
+          '<g transform="translate(0 ' + kalca + ')"><path data-b="2" d="M0 0 V' + bacak + '"/></g></g>';
+      }
+      function bebekArabasi() {
+        return '<g stroke="' + SARI + '" stroke-width="3">' +
+          '<path d="M4 140 H64 C64 152 50 156 38 156 H26 C12 156 4 150 4 140 Z"/>' +   // sepet
+          '<path d="M4 140 C4 116 34 114 36 140"/>' +                                    // tente
+          '<path d="M6 140 L-10 120 H-22"/>' +                                           // sap
+          '<g transform="translate(14 167)"><circle r="9"/><path data-w="1" d="M-5 0 H5"/></g>' +
+          '<g transform="translate(54 167)"><circle r="9"/><path data-w="2" d="M-5 0 H5"/></g></g>';
+      }
+      var html = '';
+      OYUN.forEach(function (o, i) {
+        if (o.tur === 'tek') {
+          html += '<g data-o="' + i + '"><g data-f="0">' + insan(false) + '</g></g>';
+        } else {
+          html += '<g data-o="' + i + '"><g data-a="1">' + bebekArabasi() + '</g>' +
+            '<g transform="translate(-52 0)"><g data-f="1">' + insan(false, [30, 120]) + '</g></g>' +
+            '<g transform="translate(-38 0)"><g data-f="2">' + insan(true, [16, 120]) + '</g></g></g>';
+        }
+      });
+      kat.innerHTML = html;
+      OYUN.forEach(function (o, i) {
+        o.g = kat.querySelector('[data-o="' + i + '"]');
+        o.fig = [].slice.call(o.g.querySelectorAll('[data-f]'));
+        o.arab = o.g.querySelector('[data-a]');
+        o.bacak = o.fig.map(function (f) { return [f.querySelector('[data-b="1"]'), f.querySelector('[data-b="2"]')]; });
+        o.kol = o.fig.map(function (f) { return [f.querySelector('[data-k="1"]'), f.querySelector('[data-k="2"]')]; });
+        o.teker = o.arab ? [o.arab.querySelector('[data-w="1"]'), o.arab.querySelector('[data-w="2"]')] : [];
+      });
+
+      var rot = function (a, cx, cy) { return 'rotate(' + a.toFixed(2) + (cx === undefined ? '' : ' ' + cx + ' ' + cy) + ')'; };
+      var sars = function (tau, olaylar, genlik) {
+        var d = 0;
+        for (var i = 0; i < olaylar.length; i++) {
+          var dt = tau - olaylar[i];
+          if (dt > 0 && dt < 0.9) d += genlik * Math.exp(-4 * dt) * Math.sin(dt * 38);
+        }
+        return d;
+      };
+
+      function ciz(t, sabit) {
+        var masaX = 0, parkX = 0;
+        OYUN.forEach(function (o) {
+          var tau = ((t - o.bas) % T + T) % T;
+          if (sabit) {
+            o.g.setAttribute('visibility', o.sabit === undefined ? 'hidden' : 'visible');
+            if (o.sabit === undefined) return;
+          } else if (tau > o.sure) { o.g.setAttribute('visibility', 'hidden'); return; }
+          else o.g.setAttribute('visibility', 'visible');
+
+          var pos = sabit ? o.sabit : kf(tau, o.yol);
+          var sik = !sabit && o.sik && tau > o.sik[0] && tau < o.sik[1];
+          var agirlik = sabit ? 0.6 : (tau < o.carp ? (sik ? 0.6 : 1) : 0);
+          var egim = (!sabit && o.sik) ? 9 * duzgun(tau, o.sik[0] - 0.2, o.sik[0] + 0.3) * (1 - duzgun(tau, o.sik[1], o.sik[1] + 0.15)) : 0;
+          var titre = sik ? 1.5 * Math.sin(tau * 11) : 0;
+          var a = 20 * agirlik * Math.sin(pos * Math.PI / ADIM);
+          var carpmaSonrasi = sabit ? 0 : sinir((tau - o.carp) / 0.15, 0, 1);
+          var solma = sabit ? 1 : 1 - duzgun(tau, o.solma, o.solma + 0.9);
+          o.g.setAttribute('opacity', solma.toFixed(2));
+          o.g.setAttribute('transform', 'translate(' + (pos + titre).toFixed(1) + ' 0)');
+
+          o.fig.forEach(function (f, i) {
+            var gecikme = o.tur === 'aile' ? 0.1 * (i + 1) : 0;   // sepet 0, baba 0.1, anne 0.2
+            var du = sabit ? 0 : ease(tau - o.carp - gecikme);
+            f.setAttribute('transform', rot(egim - 90 * du, 0, 174));
+            var b = o.bacak[i];
+            b[0].setAttribute('transform', rot(a));
+            b[1].setAttribute('transform', rot(-a));
+            var k = o.kol[i];
+            if (k[0]) {
+              k[0].setAttribute('transform', rot(-a * 1.1 * (1 - carpmaSonrasi) + (-140) * carpmaSonrasi));
+              k[1].setAttribute('transform', rot(a * 1.1 * (1 - carpmaSonrasi) + (-105) * carpmaSonrasi));
+            }
+          });
+          if (o.arab) {
+            var dus = sabit ? 0 : ease(tau - o.carp);
+            o.arab.setAttribute('transform', 'translate(0 ' + (-56 * dus).toFixed(1) + ') ' + rot(-180 * dus, 34, 176));
+            var d = (pos * 180 / Math.PI / 9) % 360;
+            o.teker[0].setAttribute('transform', rot(d));
+            o.teker[1].setAttribute('transform', rot(d));
+          }
+          if (!sabit) { masaX += sars(tau, o.masaSars, 5); parkX += sars(tau, o.parkSars, 3); }
+        });
+        masa.setAttribute('transform', 'translate(' + masaX.toFixed(2) + ' 0)');
+        park.setAttribute('transform', 'translate(' + parkX.toFixed(2) + ' 0)');
+      }
+      var ease = function (s) { var u = sinir(s / DUSME, 0, 1); return u * u; };
+
+      // Dar ekranda (telefon) yalnızca masa ve arabanın olduğu bölgeyi sığdır, geniş ekranda tüm sahneyi göster
+      function duzenle() {
+        var w = svg.getBoundingClientRect().width;
+        if (w < 700) { svg.setAttribute('viewBox', '540 0 520 200'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); }
+        else { svg.setAttribute('viewBox', '0 0 1120 200'); svg.setAttribute('preserveAspectRatio', 'xMaxYMax slice'); }
+      }
+      duzenle();
+      window.addEventListener('resize', duzenle);
+
+      var azalt = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var gorunur = true, t0 = performance.now();
+      OYUN[0].sabit = 150; OYUN[1].sabit = 380;      // hareketi azalt: durgun kare
+      function dongu() {
+        if (azalt.matches) { ciz(0, true); return; }
+        if (gorunur) ciz(typeof window.__sahneT === 'number' ? window.__sahneT : (performance.now() - t0) / 1000, false);
+        requestAnimationFrame(dongu);
+      }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { gorunur = e[0].isIntersecting; }).observe(svg);
+      }
+      azalt.addEventListener && azalt.addEventListener('change', function () { if (!azalt.matches) requestAnimationFrame(dongu); });
+      dongu();
+    })();
+  </script>
 </body>
 </html>
