@@ -62,6 +62,11 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 .empty h2{font-size:24px;line-height:1.15;margin-bottom:8px;color:var(--ink)}
 .photo{position:relative;overflow:hidden;aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--block) 0 14px,var(--card) 14px 28px);border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.th{position:relative;overflow:hidden;aspect-ratio:4/3;padding:0;border:2px solid var(--line);border-radius:8px;background:repeating-linear-gradient(135deg,var(--block) 0 8px,var(--card) 8px 16px);color:var(--muted);font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.th[aria-pressed=true]{border-color:var(--ink)}
+.th:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
 .st{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-size:14px;padding:6px 14px;border-radius:999px;background:var(--block)}
@@ -121,11 +126,10 @@ h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 {
-const ST={acik:{ad:'Açık',renk:'var(--yesil)'},dar:{ad:'Daralmış',renk:'var(--sari)'},kapali:{ad:'Kapalı',renk:'var(--turuncu)'},yok:{ad:'Gözlenmedi',renk:'var(--gri)'}};
+const ST={acik:{ad:'Açık',renk:'var(--yesil)'},dar:{ad:'Daralmış',renk:'var(--sari)'},kapali:{ad:'Kapalı',renk:'var(--turuncu)'}};
 const shape=(s,r)=>s==='acik'?`<circle r="${r}" fill="${ST[s].renk}"/>`
  :s==='dar'?`<path d="M0 ${-r-3} L${r+3} 0 L0 ${r+3} L${-r-3} 0Z" fill="${ST[s].renk}" stroke="#161616" stroke-width="2"/>`
- :s==='kapali'?`<rect x="${-r+1}" y="${-r+1}" width="${2*r-2}" height="${2*r-2}" fill="${ST[s].renk}"/>`
- :`<circle r="${r-3}" fill="#FBFAF6" stroke="${ST[s].renk}" stroke-width="5"/>`;
+ :`<rect x="${-r+1}" y="${-r+1}" width="${2*r-2}" height="${2*r-2}" fill="${ST[s].renk}"/>`;
 const ICON={
  masa:['Masa / sandalye','<ellipse cx="12" cy="9" rx="8" ry="2.5"/><path d="M12 11.5V21M8 21h8"/>'],
  arac:['Park etmiş araç','<path d="M3 16v-4l3-4h12l3 4v4zM3 16h18"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/>'],
@@ -134,7 +138,7 @@ const ICON={
  tekerlekli:['Tekerlekli sandalye','<circle cx="9" cy="4" r="2"/><path d="M9 6v6h6l2 6M9 9h5"/><circle cx="9" cy="16" r="5"/>'],
  bebek:['Bebek arabası','<path d="M4 8h12l-2 7H6zM16 8l3-4"/><circle cx="7" cy="19" r="2"/><circle cx="14" cy="19" r="2"/>']};
 const icon=k=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][1]}</svg>${ICON[k][0]}</span>`;
-const TEMA=['Erişilebilirlik','Ticari kullanım','Sosyal yaşam','Mahalle kimliği'];
+const TEMA=['Erişilebilirlik','Ticari kullanım','Sosyal yaşam'];
 const LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
 
 // Üç çalışma bölgesi. Konumlar yaklaşık gerçek merkezlerdir.
@@ -147,7 +151,7 @@ const YAR=950; // bölge dairesinin yarıçapı (m)
 // Her bölgede 6 HAYALİ örnek kesim. Durum, engel, ölçü ve fotoğraflar arayüzü göstermek içindir; gerçek veri değildir.
 const kayit=(b,n,dlat,dlng,st,tema,engel,kim,zemin,rampa,dok)=>({id:`${b.id}-${n}`,b:b.id,lat:b.lat+dlat,lng:b.lng+dlng,sokak:`Örnek Sokak ${n}`,st,tema,engel,kim,
  olcu:[['Tekerlekli sandalye geçişi',{acik:'Rahat',dar:'Zor',kapali:'Geçilemiyor'}[st]],['Kaldırım genişliği',{acik:'Yeterli',dar:'Daralmış',kapali:'Tıkalı'}[st]],['Rampa',rampa],['Dokunsal yüzey',dok],['Zemin',zemin]],
- foto:`foto/${b.id}-${n}.jpg`});
+ foto:[1,2,3].map(i=>`foto/${b.id}-${n}-${i}.jpg`)});
 const [A1,B1,C1]=B;
 const K=[
  kayit(A1,1,.0032,-.0025,'dar','Ticari kullanım',['masa'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
@@ -159,13 +163,13 @@ const K=[
  kayit(B1,1,.0030,.0020,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli'],'Bozuk','Yok','Yok'),
  kayit(B1,2,.0008,-.0036,'dar','Ticari kullanım',['masa'],['bebek','tekerlekli'],'Düzgün','Var','Yok'),
  kayit(B1,3,-.0021,.0007,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var, eğimi yüksek','Var'),
- kayit(B1,4,.0004,.0041,'acik','Mahalle kimliği',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(B1,4,.0004,.0041,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
  kayit(B1,5,-.0036,-.0021,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli','bebek'],'Düzgün','Yok','Yok'),
  kayit(B1,6,.0034,-.0030,'dar','Erişilebilirlik',['zemin','arac'],['tekerlekli','yaya'],'Bozuk','Eksik','Yok'),
  kayit(C1,1,.0029,-.0033,'dar','Erişilebilirlik',['arac'],['tekerlekli','yaya'],'Düzgün','Eksik','Yok'),
  kayit(C1,2,.0006,.0031,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli','bebek'],'Bozuk','Yok','Yok'),
  kayit(C1,3,-.0024,-.0006,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var','Yok'),
- kayit(C1,4,.0002,-.0041,'acik','Mahalle kimliği',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(C1,4,.0002,-.0041,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
  kayit(C1,5,-.0038,.0038,'dar','Ticari kullanım',['masa','arac'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
  kayit(C1,6,.0036,.0014,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli'],'Yer yer bozuk','Yok','Yok')];
 
@@ -206,7 +210,7 @@ const draw=()=>{katman.clearLayers();
 const bolgelerEl=document.getElementById('bolgeler');
 const bolgelerHtml=()=>`<span class="fh">Bölge seç:</span>`+B.map(b=>`<button class="bb" type="button" data-b="${b.id}" aria-pressed="${bolge===b.id}">${b.ad}</button>`).join('');
 const chips=document.getElementById('chips');
-const chipHtml=()=>`<span class="fh">${bolge?'Filtrele:':'Filtrele (önce bir bölge seç):'}</span>`+[...Object.entries(ST).filter(([k])=>k!=='yok').map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}"${bolge?'':' disabled'}>${v.ad}</button>`),
+const chipHtml=()=>`<span class="fh">${bolge?'Filtrele:':'Filtrele (önce bir bölge seç):'}</span>`+[...Object.entries(ST).map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}"${bolge?'':' disabled'}>${v.ad}</button>`),
  ...TEMA.map(t=>`<button class="chip" data-tema="${t}" aria-pressed="${fTema===t}"${bolge?'':' disabled'}>${t}</button>`)].join('');
 const yenileUst=()=>{bolgelerEl.innerHTML=bolgelerHtml();chips.innerHTML=chipHtml()};
 
@@ -229,7 +233,10 @@ const bolgePanel=()=>{const b=bul(bolge),l=K.filter(k=>k.b===bolge);
 const detayPanel=k=>{const b=bul(k.b);
  panel.innerHTML=`<button class="close" id="geriB" type="button">← ${b.ad}</button>
  <span class="hayali">Hayali örnek veri</span>
- <div class="photo"><span>Örnek fotoğraf</span><img id="gimg" src="${k.foto}" alt="${b.ad}, ${k.sokak}, örnek fotoğraf"></div>
+ <div>
+  <div class="photo"><span id="gph">Örnek fotoğraf 1 / ${k.foto.length}</span><img id="gimg" src="${k.foto[0]}" alt="${b.ad}, ${k.sokak}, örnek fotoğraf 1"></div>
+  <div class="thumbs">${k.foto.map((f,i)=>`<button class="th" type="button" data-i="${i}" aria-pressed="${i===0}" aria-label="Fotoğraf ${i+1}"><span>${i+1}</span><img src="${f}" alt=""></button>`).join('')}</div>
+ </div>
  <div><p class="lbl">${b.ad} · ${b.ilce}</p><h2>${k.sokak}</h2></div>
  <span class="st">${rozet(shape(k.st,11))}${ST[k.st].ad}</span>
  <div><h3>Erişilebilirlik</h3><dl class="dl">${k.olcu.map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
@@ -256,6 +263,11 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.di
  chips.innerHTML=chipHtml();draw();if(bolge&&!secili)bolgePanel();
  const f=b.dataset.st?chips.querySelector(`[data-st="${b.dataset.st}"]`):chips.querySelector(`[data-tema="${b.dataset.tema}"]`);if(f)f.focus()});
 panel.addEventListener('click',e=>{
+ const th=e.target.closest('.th');
+ if(th){const k=K.find(x=>x.id===secili);if(!k)return;const i=+th.dataset.i;
+  panel.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===th));
+  const img=document.getElementById('gimg');img.style.visibility='hidden';img.alt=`${bul(k.b).ad}, ${k.sokak}, örnek fotoğraf ${i+1}`;img.src=k.foto[i];
+  document.getElementById('gph').textContent=`Örnek fotoğraf ${i+1} / ${k.foto.length}`;return}
  const bk=e.target.closest('.bk');if(bk)return secBolge(bk.dataset.b);
  const it=e.target.closest('.it');if(it)return goster(it.dataset.id);
  if(e.target.closest('#geriT'))return tumBolgeler();
