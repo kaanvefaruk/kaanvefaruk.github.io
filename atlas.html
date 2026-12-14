@@ -19,7 +19,7 @@ try{if(localStorage.getItem('yp-tema')==='acik')document.documentElement.classLi
 <style>
 /* VOICE: sade, sokak tabelası gibi net; bir ürün maketi
    IDEA: harita sayfanın kendisi; arayüz onun üstünde duran tek bir cam yan panel
-   PICTURE: gerçek İzmir haritası (koyu ya da sönük açık harita / uydu), üç bölge işaretli; bölge seçince o bölgenin örnek kesimleri
+   PICTURE: gerçek İzmir haritası (koyu ya da sönük açık harita / uydu), 30 ilçe birer bölge; bölgeden mahalleye, mahalleden sokağa inilir
    COLOUR and TYPE: nötr koyu gri ve beyaz; Ayarlar'dan açık moda geçilir. Sarı = ana düğme; yeşil / sarı / turuncu = kaldırım durumu. Tek aile: Montserrat
    TYPE SCALE: 28/700 başlık, 17/600 alt başlık, 15/500 metin, 13/500 ikincil, 11/600 etiket
    LAYOUT: geniş ekranda solda yüzen panel, sağ üstte harita denetimleri; telefonda panel alttan haritanın üstüne kayan sayfa */
@@ -68,6 +68,8 @@ body.uydu #map{background:#14231d}
 #map .leaflet-overlay-pane path{stroke:var(--cizgi);fill:var(--cizgi)}
 body.uydu .leaflet-overlay-pane path{stroke-opacity:.85}
 /* Aranan sokak: sarı çizgi, koyu kenar. Çizgisi bilinmeyen sokakta kesikli daire */
+#map .leaflet-overlay-pane path.ilc{cursor:pointer;transition:fill-opacity .15s ease}
+#map .leaflet-overlay-pane path.ilc.on{fill-opacity:.16}
 #map .leaflet-overlay-pane path.yolk{stroke:#1d1d1f;stroke-opacity:.9;fill:none}
 #map .leaflet-overlay-pane path.yolc{stroke:var(--sari);stroke-opacity:1;fill:none}
 #map .leaflet-overlay-pane path.yoly{stroke:var(--sari);stroke-opacity:1;fill:var(--sari)}
@@ -82,6 +84,16 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .bpill:focus-visible{outline:0}
 .bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px/1 var(--font);letter-spacing:-.01em;padding:13px 18px;border-radius:999px;background:var(--pil);color:var(--pilyazi);box-shadow:0 4px 14px rgba(0,0,0,.24);cursor:pointer;transition:transform .2s ease}
 .bpill:hover .pill{transform:translate(-50%,-50%) scale(1.05)}
+/* İlçe adları: sığmayan ad küçük noktaya iner, üstüne gelince açılır */
+.ilad .pill{font-size:13px;padding:9px 13px}
+.ilad.nokta{z-index:-1!important}
+.ilad.nokta .pill{width:10px;height:10px;padding:0;font-size:0;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.ilad.nokta:hover,.ilad.nokta.on{z-index:2000!important}
+.ilad.nokta:hover .pill,.ilad.nokta.on .pill{width:auto;height:auto;font-size:13px;padding:9px 13px}
+.kon{background:none;border:0}
+.kon i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid #1d1d1f;box-shadow:0 0 0 2.5px #fff,0 2px 8px rgba(0,0,0,.5)}
+.tost{position:fixed;z-index:1200;left:50%;bottom:40px;max-width:min(420px,calc(100vw - 32px));transform:translateX(-50%);padding:12px 18px;border-radius:18px;background:#1d1d1f;color:#f5f5f7;font-size:15px;font-weight:600;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.acik .tost{background:#fff;color:#1d1d1f}
 .bpill:focus-visible .pill{outline:3px solid var(--odak);outline-offset:3px}
 .mk{background:none;border:0}
 .mk svg{display:block;overflow:visible;cursor:pointer;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28));transition:transform .2s ease}
@@ -171,6 +183,10 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .ara button svg{width:16px;height:16px}
 #sonuc{display:flex;flex-direction:column;gap:16px}
 .sat .pn{margin-left:auto}
+.kisa .sat{min-height:50px}
+.genis{width:100%}
+.genis svg{width:18px;height:18px;flex:none}
+.genis[aria-busy=true]{opacity:.7}
 .soru{padding:14px 16px 4px!important;display:flex;flex-direction:column;gap:2px}
 
 /* Gruplu liste: satırlar ince çizgiyle ayrılır, çerçeve yok */
@@ -257,6 +273,7 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .bilgi strong{color:var(--ink);font-weight:600}
 
 @media(min-width:861px){
+.tost{left:calc(50% + (var(--yan) + var(--bosluk))/2)}
 body{height:100vh;overflow:hidden}
 .mapwrap{position:fixed;left:calc(var(--yan) + var(--bosluk));right:0;top:0;bottom:0}
 .yan{position:fixed;left:var(--bosluk);top:var(--bosluk);width:var(--yan);max-height:calc(100vh - 2*var(--bosluk));padding-top:66px;border-radius:30px;overflow:hidden}
@@ -299,7 +316,7 @@ body{height:100vh;overflow:hidden}
   <span class="beta" aria-hidden="true">Beta</span>
 </header>
 <div class="mapwrap" id="wrap">
-  <div id="map" role="region" aria-label="İzmir haritası: Alsancak, Bostanlı ve Bornova bölgeleri"></div>
+  <div id="map" role="region" aria-label="İzmir haritası: 30 ilçe, her biri bir bölge"></div>
   <canvas id="cam" aria-hidden="true"></canvas>
   <div class="kat" id="kat" role="group" aria-label="Harita katmanı">
     <button type="button" data-k="harita" aria-pressed="true">Harita</button>
@@ -311,13 +328,15 @@ body{height:100vh;overflow:hidden}
     <div class="ayr camsat"><span aria-hidden="true">Cam</span><input id="camInp" type="range" min="10" max="100" step="1" value="80" aria-label="Cam efekti yoğunluğu"><output class="yuz" id="camYuz" for="camInp" aria-hidden="true">%80</output></div>
   </div>
   <div class="zoom">
+    <button class="zb" type="button" id="konumD" aria-label="Bulunduğum sokağı göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg></button>
     <button class="zb" type="button" id="zin" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="zb" type="button" id="zout" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button class="zb" type="button" id="zreset" aria-label="Tüm İzmir görünümüne dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
   </div>
 </div>
-<aside class="yan" aria-label="Sokak arama, bölgeler ve kesimler"><canvas id="camYan" aria-hidden="true"></canvas><div class="panel" id="panel"></div></aside>
+<aside class="yan" aria-label="Sokak arama, bölgeler ve sokaklar"><canvas id="camYan" aria-hidden="true"></canvas><div class="panel" id="panel"></div></aside>
 <p class="gizli" id="duyuru" role="status"></p>
+<p class="tost" id="tost" role="status" hidden></p>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 {
@@ -339,14 +358,17 @@ const icon=k=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="cur
 const TEMA=['Erişilebilirlik','Ticari kullanım','Sosyal yaşam'];
 const LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
 
-// Üç çalışma bölgesi. Konumlar yaklaşık gerçek merkezlerdir.
+// Bölgeler: İzmir'in 30 ilçesi. [ad, listedeki sokak sayısı, etiket yeri, sınır kutusu: güney, batı, kuzey, doğu]. Sınır çizgileri: veri/sinir.json
+const BOLGE=[["Aliağa",801,38.786,27.04,38.664,26.892,38.95,27.189],["Balçova",374,38.394,27.047,38.345,27.016,38.418,27.095],["Bayındır",303,38.237,27.652,38.121,27.43,38.365,27.833],["Bayraklı",1343,38.485,27.155,38.447,27.112,38.526,27.203],["Bergama",808,39.239,27.183,38.852,26.886,39.385,27.481],["Beydağ",49,38.092,28.236,38.033,28.119,38.157,28.332],["Bornova",2733,38.5,27.256,38.364,27.175,38.573,27.354],["Buca",2607,38.337,27.287,38.271,27.136,38.417,27.369],["Çeşme",2228,38.288,26.439,38.199,26.23,38.436,26.551],["Çiğli",880,38.479,26.96,38.428,26.884,38.556,27.119],["Dikili",876,39.154,26.931,38.915,26.769,39.244,27.077],["Foça",518,38.693,26.815,38.578,26.723,38.762,26.968],["Gaziemir",545,38.317,27.15,38.277,27.076,38.363,27.225],["Güzelbahçe",842,38.343,26.893,38.286,26.81,38.385,26.961],["Karabağlar",1336,38.339,27.041,38.288,26.939,38.406,27.143],["Karaburun",441,38.553,26.476,38.437,26.353,38.681,26.641],["Karşıyaka",1317,38.533,27.146,38.449,27.063,38.558,27.187],["Kemalpaşa",462,38.397,27.469,38.288,27.321,38.56,27.717],["Kınık",64,39.044,27.376,38.923,27.222,39.165,27.564],["Kiraz",55,38.235,28.28,38.088,28.123,38.369,28.493],["Konak",1560,38.423,27.156,38.393,27.069,38.451,27.189],["Menderes",827,38.133,27.11,37.98,26.944,38.319,27.314],["Menemen",756,38.637,27.119,38.504,26.814,38.745,27.25],["Narlıdere",470,38.374,26.99,38.334,26.923,38.414,27.035],["Ödemiş",230,38.26,27.99,37.966,27.783,38.419,28.196],["Seferihisar",505,38.17,26.902,38.03,26.751,38.309,26.992],["Selçuk",217,37.955,27.367,37.815,27.245,38.081,27.502],["Tire",218,38.06,27.778,37.949,27.468,38.227,27.963],["Torbalı",828,38.208,27.365,38.029,27.207,38.34,27.523],["Urla",2060,38.268,26.607,38.103,26.439,38.547,26.888]].map(([ad,n,lat,lng,...k])=>({ad,n,lat,lng,k:[[k[0],k[1]],[k[2],k[3]]]}));
+const ilceBul=ad=>BOLGE.find(b=>b.ad===ad);
+// Örnek alanlar: hayali kesimlerin durduğu üç yer. Konumlar yaklaşık gerçek merkezlerdir.
 const B=[
  {id:'alsancak',ad:'Alsancak',ilce:'Konak',lat:38.4340,lng:27.1430,aciklama:'Konak ilçesinde, İzmir Körfezi kıyısında. Kent merkezine yakın.'},
  {id:'bostanli',ad:'Bostanlı',ilce:'Karşıyaka',lat:38.4580,lng:27.0990,aciklama:'Karşıyaka ilçesinde, körfezin kuzey kıyısında. Bostanlı vapur iskelesi buradadır.'},
  {id:'bornova',ad:'Bornova',ilce:'Bornova',lat:38.4665,lng:27.2185,aciklama:'Kent merkezinin kuzeydoğusunda bir ilçe. Ege Üniversitesi buradadır.'}];
 const bul=id=>B.find(b=>b.id===id);
 const YAR=950; // bölge dairesinin yarıçapı (m)
-// Her bölgede 6 HAYALİ örnek kesim. Durum, engel, ölçü ve fotoğraflar arayüzü göstermek içindir; gerçek veri değildir.
+// Her örnek alanda 6 HAYALİ kesim. Durum, engel, ölçü ve fotoğraflar arayüzü göstermek içindir; gerçek veri değildir.
 const kayit=(b,n,dlat,dlng,st,tema,engel,kim,zemin,rampa,dok)=>({id:`${b.id}-${n}`,b:b.id,lat:b.lat+dlat,lng:b.lng+dlng,sokak:`Örnek Sokak ${n}`,st,tema,engel,kim,
  olcu:[['Tekerlekli sandalye geçişi',{acik:'Rahat',dar:'Zor',kapali:'Geçilemiyor'}[st]],['Kaldırım genişliği',{acik:'Yeterli',dar:'Daralmış',kapali:'Tıkalı'}[st]],['Rampa',rampa],['Dokunsal yüzey',dok],['Zemin',zemin]],
  foto:[1,2,3].map(i=>`foto/${b.id}-${n}-${i}.jpg`)});
@@ -415,7 +437,7 @@ const dizi=x=>Array.isArray(x)?x:[];
 
 // Harita katmanları
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:9,maxZoom:19});
+const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:8,maxZoom:19});
 // Retina ekranda bir üst seviyeden karo istenir (net görüntü). Karolar 19'a kadar var, o yüzden retina'da 18'den sonra büyütülür, harita boşalmaz.
 const KT={crossOrigin:true,keepBuffer:4,updateWhenIdle:false,updateWhenZooming:false,maxZoom:20,maxNativeZoom:window.devicePixelRatio>1?18:19,detectRetina:true};
 // Uzaktan sade gri harita, sokak düzeyinde ayrıntılı harita: işaretler her ölçekte öne çıkar
@@ -430,7 +452,8 @@ const uydu=L.layerGroup([
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]);
 harita.addTo(map);
-const SINIR=[[38.42,27.08],[38.48,27.235]];
+// Açılışta İzmir'in tamamı görünür; dar ekranda kenarlardan biraz taşar ki ilçeler seçilebilsin
+const SINIR=innerWidth<861?[[37.95,26.45],[39.2,28.3]]:[[37.84,26.25],[39.39,28.48]];
 // Harita tüm sayfanın arkasında; görünen alan ise .mapwrap kadar. Odaklama bu alana göre yapılır.
 const wrap=document.getElementById('wrap');
 const bosluk=()=>{const w=wrap.getBoundingClientRect(),y=w.top+scrollY,m=map.getSize();
@@ -442,9 +465,9 @@ const ortala=(ll,z)=>{const b=bosluk();map.setView(map.unproject(map.project(ll,
 kenarYaz();sigdir(SINIR);
 let oynandi=false;map.on('dragstart',()=>{oynandi=true});
 new ResizeObserver(kenarYaz).observe(wrap);map.on('resize',kenarYaz);
-map.setMaxBounds([[37.5,25.7],[39.7,29]]); // 30 ilçenin tamamı
+map.setMaxBounds([[36.2,23],[41,31.6]]); // İzmir çevresi; yan panel haritanın üstünde durduğu için geniş
 
-const katman=L.layerGroup().addTo(map);
+const katman=L.layerGroup().addTo(map),konKatman=L.layerGroup().addTo(map);
 
 const kat=document.getElementById('kat');
 kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -453,17 +476,36 @@ kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  kat.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
 // Durum
-let bolge=null,secili=null,fSt=null,fTema=null,sokak=null,arama='';
+// bolge: ilçe adı, mahalle: SV.mah sırası, alan: örnek alan, secili: örnek kesim, sokak: gerçek sokak
+let bolge=null,mahalle=null,alan=null,secili=null,fSt=null,fTema=null,sokak=null,arama='';
 const sönük=k=>(fSt&&k.st!==fSt)||(fTema&&k.tema!==fTema);
 
-// Haritadaki öğeler: bölge daireleri, bölge etiketleri, seçili bölgenin 6 kesimi
+// Haritadaki öğeler: ilçe sınırları ve adları; örnek alan açıksa dairesi ve 6 kesimi
+let SINIRLAR=null;
+const coz=t=>{const o=[];let i=0,a=0,b=0;const al=()=>{let v=0,k=0,c;do{c=t.charCodeAt(i++)-63;v|=(c&31)<<k;k+=5}while(c>=32);return v&1?~(v>>1):v>>1};while(i<t.length){a+=al();b+=al();o.push([a/1e5,b/1e5])}return o};
+const sinirIstek=fetch('veri/sinir.json').then(y=>{if(!y.ok)throw 0;return y.json()}).then(v=>{SINIRLAR=v.map(x=>x.split(' ').map(coz));draw()}).catch(()=>{}); // sınır gelmezse adlar ve liste yine çalışır
 const draw=()=>{katman.clearLayers();if(sokak)return;
- B.forEach(b=>{const act=bolge===b.id;
-  L.circle([b.lat,b.lng],{radius:YAR,color:'#1d1d1f',opacity:act?.55:.3,weight:act?2:1.5,fillColor:'#1d1d1f',fillOpacity:act?.04:.07,interactive:false}).addTo(katman);
-  if(!act)L.marker([b.lat,b.lng],{icon:L.divIcon({className:'bpill',html:`<span class="pill">${b.ad}</span>`,iconSize:[0,0]}),keyboard:true,title:`${b.ad} bölgesine git`,alt:b.ad}).on('click',()=>secBolge(b.id)).addTo(katman)});
- if(bolge)K.filter(k=>k.b===bolge).forEach(k=>{
-  const html=`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><g transform="scale(1.6)">${tabela(k.st,true)}</g></svg>`;
-  L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${sönük(k)?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${bul(k.b).ad}, ${k.sokak}: ${ST[k.st].ad} (hayali örnek)`,alt:k.sokak}).on('click',()=>goster(k.id)).addTo(katman)})};
+ const yol={};
+ if(SINIRLAR)BOLGE.forEach((b,i)=>{const act=bolge===b.ad;if(alan&&!act)return;
+  const p=yol[b.ad]=L.polygon(SINIRLAR[i].map(h=>[h]),{className:act?'':'ilc',opacity:act?.95:.5,weight:act?2.5:1.2,fillOpacity:act?0:.04,interactive:!act}).addTo(katman);
+  if(!act)p.on('click',()=>secBolge(b.ad)).on('mouseover mouseout',e=>ac(b.ad,e.type==='mouseover'))});
+ const etiket={},ac=(ad,on)=>{[etiket[ad]&&etiket[ad].getElement(),yol[ad]&&yol[ad].getElement()].forEach(e=>e&&e.classList.toggle('on',on))};
+ if(alan){const a=bul(alan);
+  L.circle([a.lat,a.lng],{radius:YAR,opacity:.55,weight:2,fillOpacity:.04,interactive:false}).addTo(katman);
+  K.filter(k=>k.b===alan).forEach(k=>{
+   const html=`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><g transform="scale(1.6)">${tabela(k.st,true)}</g></svg>`;
+   L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${sönük(k)?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${a.ad}, ${k.sokak}: ${ST[k.st].ad} (hayali örnek)`,alt:k.sokak}).on('click',()=>goster(k.id)).addTo(katman)});
+  return}
+ // Haritadaki adlar klavye sırasına girmez: aynı 30 ilçe yan paneldeki listede var
+ BOLGE.forEach(b=>{if(bolge!==b.ad)etiket[b.ad]=L.marker([b.lat,b.lng],{icon:L.divIcon({className:'bpill ilad',html:`<span class="pill">${b.ad}</span>`,iconSize:[0,0]}),keyboard:false,alt:`${b.ad} bölgesi`}).on('click',()=>secBolge(b.ad)).on('mouseover mouseout',e=>ac(b.ad,e.type==='mouseover')).addTo(katman)});
+ adlariSigdir()};
+// Üst üste binen ilçe adlarından sokağı çok olan kalır (önce Konak), diğeri noktaya iner
+const ONCE=[...BOLGE].sort((a,b)=>(b.ad==='Konak')-(a.ad==='Konak')||b.n-a.n).map(b=>b.ad);
+const adlariSigdir=()=>{const l=[...document.querySelectorAll('#map .ilad')];if(!l.length)return;l.forEach(e=>e.classList.remove('nokta'));
+ const k=l.map(e=>({e,r:e.firstChild.getBoundingClientRect(),s:ONCE.indexOf(e.textContent)})).sort((a,b)=>a.s-b.s),dolu=[];
+ k.forEach(x=>{x.n=dolu.some(d=>x.r.left<d.right+4&&x.r.right>d.left-4&&x.r.top<d.bottom+4&&x.r.bottom>d.top-4);if(!x.n)dolu.push(x.r)});
+ k.forEach(x=>x.e.classList.toggle('nokta',x.n))};
+map.on('zoomend',()=>{if(!sokak&&!alan)adlariSigdir()});
 
 // Paneller
 const panel=document.getElementById('panel');
@@ -477,22 +519,40 @@ const ekran=html=>{panel.innerHTML=html;panel.scrollTop=0;if(!hazir)return;
  if(scrollY)scrollTo({top:0,behavior:reduce?'auto':'smooth'})};
 let hazir=false;
 const sekil=(s,sinif='sekil')=>`<svg class="${sinif}" viewBox="-12 -12 24 24" aria-hidden="true">${tabela(s)}</svg>`;
-const bolgelerHtml=()=>`<div class="bas"><h2>Bir bölge seç</h2><p class="ik">İzmir’de üç çalışma bölgesi var. Birini seçince harita oraya yaklaşır, örnek kaldırım kesimleri görünür.</p></div>
- <div class="grup">${B.map(b=>`<button class="sat" type="button" data-b="${b.id}"><span><strong>${b.ad}</strong><small>${b.aciklama}</small></span>${SAG}</button>`).join('')}</div>
- ${BILGI('Bölgeler gerçek. Kesimlerin durumu, fotoğrafları ve yorumları arayüzü göstermek için hayalidir; gerçek kayıtlar saha çalışmasından gelecek.')}`;
-const tumPanel=()=>ekran(`<form class="ara" id="ara" role="search">${CIZ('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/>')}<input id="araInp" type="search" value="${esc(arama)}" placeholder="Sokak ara" aria-label="Sokak, cadde ya da bulvar ara" aria-controls="sonuc" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60"><button type="button" id="araSil" aria-label="Aramayı temizle"${arama?'':' hidden'}>${CIZ('<path d="M6 6l12 12M18 6L6 18"/>')}</button></form>
- <div id="sonuc">${arama?sonucHtml():bolgelerHtml()}</div>`);
+const KONUM=CIZ('<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>');
+const say=n=>n.toLocaleString('tr');
+const bolgelerHtml=()=>`<button class="btn genis" type="button" id="konumP">${KONUM}Bulunduğum sokağı göster</button>
+ <div class="bas"><h2>Bir bölge seç</h2><p class="ik">İzmir’in 30 ilçesi birer bölge. Seçince harita oraya yaklaşır, mahalleleri ve sokakları listelenir.</p></div>
+ <div class="grup kisa">${BOLGE.map(b=>`<button class="sat" type="button" data-b="${b.ad}"><span><strong>${b.ad}</strong></span><span class="pn">${say(b.n)} sokak</span>${SAG}</button>`).join('')}</div>
+ ${BILGI('Bölgeler ve sokaklar gerçek. Konak, Karşıyaka ve Bornova’daki örnek kesimler arayüzü göstermek için hayalidir; gerçek kayıtlar saha çalışmasından gelecek.')}`;
+// Arama kutusu: ilk ekranda tüm İzmir'de, bölge ekranında yalnızca o bölgede arar
+const araHtml=ipucu=>`<form class="ara" id="ara" role="search">${CIZ('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/>')}<input id="araInp" type="search" value="${esc(arama)}" placeholder="${ipucu}" aria-label="${ipucu}" aria-controls="sonuc" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60"><button type="button" id="araSil" aria-label="Aramayı temizle"${arama?'':' hidden'}>${CIZ('<path d="M6 6l12 12M18 6L6 18"/>')}</button></form>
+ <div id="sonuc">${arama?sonucHtml():bosHtml()}</div>`;
+const bosHtml=()=>bolge?bolgeHtml():bolgelerHtml();
+const tumPanel=()=>ekran(araHtml('Sokak ara'));
+const mahListe=()=>{const i=SV.ilce.indexOf(bolge);return SV.mah.map((m,k)=>[k,m[0],SV.ms[k].length]).filter(x=>SV.mah[x[0]][1]===i&&x[2])};
+const bolgeHtml=()=>{const a=B.find(x=>x.ilce===bolge),l=SV&&mahListe();
+ return `${a?`<div class="grup"><button class="sat" type="button" data-o="${a.id}"><span><strong>Örnek kesimler</strong><small>${a.ad} çevresinde 6 hayali kayıt</small></span>${SAG}</button></div>`:''}
+ ${l?`<div class="bol"><h3>${l.length} mahalle</h3><div class="grup kisa">${l.map(([k,ad,n])=>`<button class="sat" type="button" data-m="${k}"><span><strong>${esc(ad)}</strong></span><span class="pn">${n} sokak</span>${SAG}</button>`).join('')}</div></div>${KAYNAKCA}`
+ :svHata?listeHata():'<p class="ik">Mahalleler yükleniyor…</p>'}`};
+const bolgePanel=()=>{ekran(`<button class="geri" id="geriT" type="button">${SOL}Tüm bölgeler</button>
+ <div class="bas"><h2>${bolge}</h2><p class="ik">Listede ${say(ilceBul(bolge).n)} sokak, cadde ve bulvar var.</p></div>${araHtml('Bu bölgede sokak ara')}`);
+ if(!SV)sokakYukle().then(()=>{if(bolge&&!sokak&&!alan&&mahalle===null)araYenile()})};
+const mahallePanel=()=>{bulunan=SV.ms[mahalle];
+ ekran(`<button class="geri" id="geriBo" type="button">${SOL}${bolge}</button>
+ <div class="bas"><h2>${esc(SV.mah[mahalle][0])}</h2><p class="ik">${bulunan.length} sokak, cadde ve bulvar</p></div>
+ <ul class="grup kisa">${bulunan.map((s,i)=>satirHtml(s,i,false)).join('')}</ul>${KAYNAKCA}`)};
 // Süzülen liste: filtre değişince yalnızca bu bölüm yenilenir
-const suzHtml=()=>{const t=K.filter(k=>k.b===bolge),l=t.filter(k=>!sönük(k));
+const suzHtml=()=>{const t=K.filter(k=>k.b===alan),l=t.filter(k=>!sönük(k));
  return `<div class="seg" role="group" aria-label="Duruma göre süz"><button type="button" data-st="" aria-pressed="${!fSt}">Tümü</button>${Object.entries(ST).map(([s,v])=>`<button type="button" data-st="${s}" aria-pressed="${fSt===s}">${sekil(s,'')}${v.ad}</button>`).join('')}</div>
  <div class="satir"><h3>${l.length} örnek kesim</h3><label class="sec"><span class="gizli">Temaya göre süz</span><select id="tema"><option value="">Tüm temalar</option>${TEMA.map(x=>`<option${fTema===x?' selected':''}>${x}</option>`).join('')}</select>${ALT}</label></div>
  ${l.length?`<ul class="grup ikonlu">${l.map(k=>`<li><button class="sat" type="button" data-id="${k.id}">${sekil(k.st)}<span><strong>${k.sokak}</strong><small>${ST[k.st].ad} · ${k.tema}</small></span><span class="pn" aria-label="${fmt(ort(k))} puan">${S1('currentColor',12)}${fmt(ort(k))}</span>${SAG}</button></li>`).join('')}</ul>`
  :'<div class="grup"><div class="bos"><p>Bu filtrelere uyan kesim yok.</p><button class="btn" type="button" id="temizle">Filtreleri temizle</button></div></div>'}`};
 const suzYenile=q=>{draw();document.getElementById('suz').innerHTML=suzHtml();odakla(q);
- document.getElementById('duyuru').textContent=`${K.filter(k=>k.b===bolge&&!sönük(k)).length} kesim gösteriliyor`};
-const bolgePanel=()=>{const b=bul(bolge);
- ekran(`<button class="geri" id="geriT" type="button">${SOL}Tüm bölgeler</button>
- <div class="bas"><h2>${b.ad}</h2><p class="ik">${b.aciklama}</p></div>
+ document.getElementById('duyuru').textContent=`${K.filter(k=>k.b===alan&&!sönük(k)).length} kesim gösteriliyor`};
+const alanPanel=()=>{const b=bul(alan);
+ ekran(`<button class="geri" id="geriO" type="button">${SOL}${b.ilce}</button>
+ <div class="bas"><h2>Örnek kesimler</h2><p class="ik">${b.ad}: ${b.aciklama}</p></div>
  <div class="suz" id="suz">${suzHtml()}</div>
  ${BILGI('Gerçek kayıtlar saha çalışmasından gelecek.')}`)};
 let secFoto=null,msgUyar=false;
@@ -571,12 +631,13 @@ const sokakYukle=()=>svIstek||(svHata=false,svIstek=fetch('veri/sokaklar.json').
  v.ad.forEach((satir,m)=>satir&&satir.split(';').forEach(a=>{const yk=a[0]==='~';if(yk)a=a.slice(1);if(/^\d[\dA-Z/]*$/.test(a))a+='. Sokak';
   const i=v.mah[m][1],[em,alt]=v.ek[l.length]||[],w=kelime(a).map(x=>TUR(x)||x);
   l.push({ad:a,yk,m,i,j:say[i]++,alt:alt||[],w,b:w.join(''),aw:alt?alt.flatMap(kelime).map(x=>TUR(x)||x):null,yw:yer[m],ew:em&&em.length?em.flatMap(x=>yer[x]):null})}));
- SV={l,mah:v.mah,ilce:v.ilce}}).catch(()=>{svIstek=null;svHata=true}));
+ const ms=v.mah.map(()=>[]);l.forEach(s=>ms[s.m].push(s));SV={l,mah:v.mah,ilce:v.ilce,ms}}).catch(()=>{svIstek=null;svHata=true}));
 const yerAd=s=>`${SV.mah[s.m][0]}, ${SV.ilce[s.i]}`;
 const sid=s=>({id:`s:${s.ad}|${SV.mah[s.m][0]}|${SV.ilce[s.i]}`});
 // Her kelime sokağın adında, eski adında, mahallesinde ya da ilçesinde bulunmalı. Küçük puan önde; eşitlikte haritada baktığın yere yakın olan önde
 const araBul=q=>{const t=kelime(q).filter(x=>!/^(mah|mh|mahalle|mahallesi|ilce|ilcesi|izmir)$/.test(x));if(!t.length)return[];const tur=t.map(TUR),o=[],c=map.getCenter();
- for(const s of SV.l){let p=0,adda=false,k=0;
+ const bi=bolge?SV.ilce.indexOf(bolge):-1;
+ for(const s of SV.l){if(bi>=0&&s.i!==bi)continue;let p=0,adda=false,k=0;
   for(;k<t.length;k++){const x=t[k],say=/^\d/.test(x);let e=99;
    for(const w of s.w){if(w===x||w===tur[k]){e=0;break}if(w.startsWith(x))e=Math.min(e,say?3:2)}
    if(e>2&&!say&&s.b.startsWith(x))e=2;if(e<99)adda=adda||!tur[k];
@@ -591,16 +652,19 @@ const araBul=q=>{const t=kelime(q).filter(x=>!/^(mah|mh|mahalle|mahallesi|ilce|i
  return o.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])};
 const EN=40;let bulunan=[];
 const KAYNAKCA='<p class="ik">Sokak listesi açık verilerden derlendi, henüz eksikleri var. Kaynak: OpenStreetMap katkıda bulunanlar (ODbL), Overture Maps, İzmir Büyükşehir Belediyesi.</p>';
+const listeHata=()=>'<div class="grup"><div class="bos"><p>Sokak listesi yüklenemedi.</p><button class="btn" type="button" id="araYine">Tekrar dene</button></div></div>';
+const satirHtml=(s,i,yer=true,ek='')=>{const u=up(sid(s)),alt=[ek,yer?esc(yerAd(s)):'',s.alt.length?`Diğer adı: ${esc(s.alt[0])}`:''].filter(Boolean).join(' · ');
+ return `<li><button class="sat" type="button" data-s="${i}"><span><strong>${esc(s.ad)}</strong>${alt?`<small>${alt}</small>`:''}</span>${u?`<span class="pn" aria-label="Senin puanın ${u}">${S1('currentColor',12)}${u}</span>`:''}${SAG}</button></li>`};
 const sonucHtml=()=>{
- if(svHata)return `<div class="grup"><div class="bos"><p>Sokak listesi yüklenemedi.</p><button class="btn" type="button" id="araYine">Tekrar dene</button></div></div>`;
+ if(svHata)return listeHata();
  if(!SV)return '<p class="ik">Sokak listesi yükleniyor…</p>';
  bulunan=araBul(arama);const n=bulunan.length;
  if(!n)return `<div class="grup"><div class="bos"><p><strong>“${esc(arama)}” bulunamadı.</strong></p><p class="ik">Yazımı denetle ya da yalnızca sokağın adını yaz. Sokak listede henüz olmayabilir.</p></div></div>${KAYNAKCA}`;
- return `<h2 class="gizli">Arama sonuçları</h2><ul class="grup">${bulunan.slice(0,EN).map((s,i)=>{const u=up(sid(s));return `<li><button class="sat" type="button" data-s="${i}"><span><strong>${esc(s.ad)}</strong><small>${esc(yerAd(s))}${s.alt.length?` · Diğer adı: ${esc(s.alt[0])}`:''}</small></span>${u?`<span class="pn" aria-label="Senin puanın ${u}">${S1('currentColor',12)}${u}</span>`:''}${SAG}</button></li>`}).join('')}</ul>
+ return `<h2 class="gizli">Arama sonuçları</h2><ul class="grup">${bulunan.slice(0,EN).map((s,i)=>satirHtml(s,i)).join('')}</ul>
  ${n>EN?`<p class="ik">${n.toLocaleString('tr')} sonuçtan ilk ${EN} gösteriliyor. Daraltmak için mahalle ya da ilçe adını da yaz.</p>`:''}${KAYNAKCA}`};
-const araYenile=()=>{const e=document.getElementById('sonuc');if(!e)return;e.innerHTML=arama?sonucHtml():bolgelerHtml();document.getElementById('araSil').hidden=!arama;
+const araYenile=()=>{const e=document.getElementById('sonuc');if(!e)return;e.innerHTML=arama?sonucHtml():bosHtml();document.getElementById('araSil').hidden=!arama;
  document.getElementById('duyuru').textContent=arama&&SV?(bulunan.length?`${bulunan.length} sokak bulundu`:'Sokak bulunamadı'):''};
-const listeyiGetir=()=>{if(!SV)sokakYukle().then(()=>{if(arama)araYenile()})};
+const listeyiGetir=()=>{if(!SV)sokakYukle().then(()=>{if(arama||bolge)araYenile()})};
 panel.addEventListener('focusin',e=>{if(e.target.id!=='araInp')return;listeyiGetir();
  if(innerWidth<861)document.getElementById('ara').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}); // telefonda klavye açılınca sonuçlara yer kalsın
 panel.addEventListener('input',e=>{if(e.target.id!=='araInp')return;arama=e.target.value.trim();listeyiGetir();araYenile()});
@@ -613,48 +677,90 @@ panel.addEventListener('keydown',e=>{const alan=document.getElementById('araInp'
 
 // Seçilen sokak: çizgisi haritaya gelir, harita oraya yaklaşır
 const yolKatman=L.layerGroup().addTo(map),yolBellek={};
+let yakin=null; // konumla açıldıysa {p, acc, l: en yakın 5 sokak}
 const yolGetir=i=>yolBellek[i]||(yolBellek[i]=fetch(`veri/yol/${sade(SV.ilce[i])}.json`).then(y=>{if(!y.ok)throw 0;return y.json()}).catch(h=>{delete yolBellek[i];throw h}));
-const coz=t=>{const o=[];let i=0,a=0,b=0;const al=()=>{let v=0,k=0,c;do{c=t.charCodeAt(i++)-63;v|=(c&31)<<k;k+=5}while(c>=32);return v&1?~(v>>1):v>>1};while(i<t.length){a+=al();b+=al();o.push([a/1e5,b/1e5])}return o};
-const yakinlas=(sinir,orta)=>{const b=bosluk(),d=innerWidth<861?44:0,pay=L.point(b.sol+b.sag+d+90,b.ust+b.alt+90);
- let z=Math.min(18,map.getBoundsZoom(sinir,false,pay)),c=sinir.getCenter();if(z<15){z=15;c=L.latLng(orta)}   /* çok uzun cadde: ortasına yakın çekim */
+const yakinlas=(sinir,orta,tam)=>{const b=bosluk(),d=innerWidth<861?44:0,pay=L.point(b.sol+b.sag+d+90,b.ust+b.alt+90);
+ let z=Math.min(18,map.getBoundsZoom(sinir,false,pay)),c=sinir.getCenter();if(z<15&&!tam){z=15;c=L.latLng(orta)}   /* çok uzun cadde: ortasına yakın çekim */
  const h=map.unproject(map.project(c,z).add([(b.sag+d-b.sol)/2,(b.alt-b.ust)/2]),z);
  if(reduce)map.setView(h,z,{animate:false});else map.flyTo(h,z,{duration:1.1})};
-const sokakCiz=(s,yol)=>{yolKatman.clearLayers();
- if(yol[0]==='!'){const p=coz(yol.slice(1))[0];L.circle(p,{radius:45,className:'yoly',weight:3,dashArray:'7 7',fillOpacity:.22,interactive:false}).addTo(yolKatman);return yakinlas(L.latLng(p).toBounds(160),p)}
+const sokakCiz=(s,yol)=>{yolKatman.clearLayers();const git=yakin?()=>yakinlas(L.latLng(yakin.p).toBounds(Math.max(160,yakin.acc*2)),yakin.p):yakinlas;
+ if(yol[0]==='!'){const p=coz(yol.slice(1))[0];L.circle(p,{radius:45,className:'yoly',weight:3,dashArray:'7 7',fillOpacity:.22,interactive:false}).addTo(yolKatman);return git(L.latLng(p).toBounds(160),p)}
  const c=yol.split(' ').map(coz);
  L.polyline(c,{className:'yolk',weight:11,interactive:false}).addTo(yolKatman);L.polyline(c,{className:'yolc',weight:6,interactive:false}).addTo(yolKatman);
- const en=c.reduce((a,b)=>b.length>a.length?b:a);yakinlas(L.latLngBounds(c.flat()),en[en.length>>1])};
+ const en=c.reduce((a,b)=>b.length>a.length?b:a);git(L.latLngBounds(c.flat()),en[en.length>>1])};
 const sokakPuanHtml=s=>{const u=up(sid(s));
  return `<div class="soru"><h3>Bu sokakta yürümek nasıl?</h3><p class="ik">1 çok zor, 5 çok rahat</p></div>
  <div class="oyla"><p class="ik" id="pl">${u?`Senin puanın: ${u}`:'Puan ver'}</p>
  <div class="sy-sira" role="group" aria-labelledby="pl">${[1,2,3,4,5].map(i=>`<button class="sy" type="button" data-p="${i}" aria-pressed="${i===u}" aria-label="${i===u?`${i} yıldız, puanını sil`:`${i} yıldız ver`}">${S1(i<=u?'currentColor':'none',24)}</button>`).join('')}</div></div>`};
-const sokakPanel=s=>ekran(`<button class="geri" id="geriS" type="button">${SOL}Arama</button>
- <div class="bas"><h2>${esc(s.ad)}</h2><p class="ik">${esc(yerAd(s))}</p>${s.alt.length?`<p class="ik">Diğer adı: ${s.alt.map(esc).join(', ')}</p>`:''}</div>
+// Konumla açılınca: ne kadar emin olduğumuz ve yanlışsa seçilecek komşu sokaklar
+const konumHtml=s=>{if(!yakin)return'';const{d}=yakin.l.find(x=>x.s===s),a=Math.round(yakin.acc),ilk=s===yakin.l[0].s;
+ const m=d>Math.max(60,yakin.acc)?`Konumuna ${ilk?'en yakın kayıtlı sokak bu, ':''}${Math.round(d)} m uzakta. Bulunduğun sokak listede henüz olmayabilir.`:ilk?(a>60?`Büyük olasılıkla bu sokaktasın, ama konumun kabaca bulundu (±${a} m). Yanlışsa aşağıdan seç.`:`Şu an bu sokaktasın (konum ±${a} m).`):`Konumuna ${Math.round(d)} m uzakta.`;
+ return `<p class="ik">${m}</p>`};
+const yakinHtml=s=>{if(!yakin)return'';bulunan=yakin.l.map(x=>x.s);
+ return `<div class="bol" id="yakinlar"><h3>Yakındaki diğer sokaklar</h3><ul class="grup">${yakin.l.map((x,i)=>x.s===s?'':satirHtml(x.s,i,false,`${Math.round(x.d)} m`)).join('')}</ul></div>`};
+const geriAd=()=>arama?'Arama':mahalle!==null?esc(SV.mah[mahalle][0]):bolge||'Tüm bölgeler';
+const sokakPanel=s=>ekran(`<button class="geri" id="geriS" type="button">${SOL}${geriAd()}</button>
+ <div class="bas"><h2>${esc(s.ad)}</h2><p class="ik">${esc(yerAd(s))}</p>${s.alt.length?`<p class="ik">Diğer adı: ${s.alt.map(esc).join(', ')}</p>`:''}${konumHtml(s)}</div>
  <p class="ik" id="yolmsg" role="status" hidden></p>
  <div class="grup puan" id="puan">${sokakPuanHtml(s)}</div>
  <p class="ik" id="ymsg" role="status" hidden></p>
  ${s.yk?'<p class="ik">Konum yaklaşık: bu sokağın çizgisi açık haritada yok, yeri adres kayıtlarından bulundu.</p>':''}
- <p class="ik">Puanın yalnızca bu tarayıcıda saklanır; başkaları göremez.</p>`);
-const sokakAc=s=>{sokak=s;bolge=secili=null;fSt=fTema=null;draw();yolKatman.clearLayers();sokakPanel(s);
+ <p class="ik">Puanın yalnızca bu tarayıcıda saklanır; başkaları göremez.</p>${yakinHtml(s)}`);
+const sokakAc=s=>{sokak=s;alan=secili=null;fSt=fTema=null;draw();yolKatman.clearLayers();sokakPanel(s);
  yolGetir(s.i).then(y=>{if(sokak===s)sokakCiz(s,y[s.j])}).catch(()=>{if(sokak===s)bildir('yolmsg','Sokağın konumu yüklenemedi. Bağlantını denetleyip yeniden seç.')})};
-const sokakKapat=()=>{sokak=null;yolKatman.clearLayers()};
+const sokakKapat=()=>{sokak=null;yakin=null;yolKatman.clearLayers();konKatman.clearLayers()};
+
+// ---- Konum: bulunduğun sokak ----
+// Konum yalnızca düğmeye basınca istenir, tarayıcıda işlenir; kaydedilmez, siteye gönderilmez
+let tostZ=0;const tostE=document.getElementById('tost');
+const tost=(t,ms=6000)=>{clearTimeout(tostZ);tostE.textContent=t||'';tostE.hidden=!t;if(t&&ms)tostZ=setTimeout(()=>{tostE.hidden=true},ms)};
+const icerde=(h,[y,x])=>{let t=false;for(let i=0,j=h.length-1;i<h.length;j=i++)if((h[i][0]>y)!==(h[j][0]>y)&&x<(h[j][1]-h[i][1])*(y-h[i][0])/(h[j][0]-h[i][0])+h[i][1])t=!t;return t};
+// p noktasının kırık çizgiye uzaklığı (m); bu enlemde 1° ≈ 111 km kuzey-güney, 87 km doğu-batı
+const uzaklik=(p,c)=>{const X=q=>[(q[0]-p[0])*110950,(q[1]-p[1])*87200];let e=1e9,a=X(c[0]);if(c.length===1)return Math.hypot(...a);
+ for(let i=1;i<c.length;i++){const b=X(c[i]),u=b[0]-a[0],v=b[1]-a[1],k=u*u+v*v,t=k?Math.max(0,Math.min(1,-(a[0]*u+a[1]*v)/k)):0;e=Math.min(e,Math.hypot(a[0]+t*u,a[1]+t*v));a=b}return e};
+const enYakin=async p=>{await Promise.all([sokakYukle(),sinirIstek]);if(!SV)throw 0;
+ // ilçe sınırına yakınsan komşu ilçenin sokaklarına da bakılır
+ const il=BOLGE.map((b,i)=>i).filter(i=>SINIRLAR?SINIRLAR[i].some(h=>icerde(h,p)||uzaklik(p,[...h,h[0]])<600):p[0]>BOLGE[i].k[0][0]&&p[0]<BOLGE[i].k[1][0]&&p[1]>BOLGE[i].k[0][1]&&p[1]<BOLGE[i].k[1][1]);
+ if(!il.length)return null;const y={};await Promise.all(il.map(i=>{const j=SV.ilce.indexOf(BOLGE[i].ad);return yolGetir(j).then(v=>{y[j]=v})}));
+ return SV.l.filter(s=>y[s.i]).map(s=>{const g=y[s.i][s.j],yk=g[0]==='!';return{s,d:Math.min(...(yk?g.slice(1):g).split(' ').map(t=>uzaklik(p,coz(t)))),yk}})
+  .sort((a,b)=>a.d+(a.yk?50:0)-b.d-(b.yk?50:0)).slice(0,5)}; // yaklaşık konumlu sokak, çizgisi bilinenin önüne kolay geçmesin
+const KHATA={1:'Konum izni verilmedi. Tarayıcının site ayarlarından konuma izin verip yeniden dene.',2:'Konumun bulunamadı. Cihazında konum hizmeti kapalı olabilir.',3:'Konumun zamanında bulunamadı. Açık bir yerde yeniden dene.'};
+let konumda=false;
+const konumBul=()=>{if(konumda)return;if(!navigator.geolocation)return tost('Bu tarayıcı konum özelliğini desteklemiyor.');
+ const mesgul=v=>{konumda=v;document.querySelectorAll('#konumD,#konumP').forEach(b=>v?b.setAttribute('aria-busy','true'):b.removeAttribute('aria-busy'))};
+ mesgul(true);tost('Konumun bulunuyor…',0);
+ navigator.geolocation.getCurrentPosition(async k=>{const p=[k.coords.latitude,k.coords.longitude],acc=k.coords.accuracy||0;
+  try{const l=await enYakin(p);mesgul(false);if(!l)return tost('İzmir sınırları dışında görünüyorsun.');
+   if(!l.length||l[0].d>2000)return tost('Yakınında kayıtlı sokak bulunamadı.');
+   tost('');sokakKapat();arama='';bolge=SV.ilce[l[0].s.i];mahalle=l[0].s.m;yakin={p,acc,l};
+   if(acc>15)L.circle(p,{radius:acc,weight:1,opacity:.5,fillOpacity:.08,interactive:false}).addTo(konKatman);
+   L.marker(p,{icon:L.divIcon({className:'kon',html:'<i></i>',iconSize:[0,0]}),interactive:false,keyboard:false,alt:'Konumun',zIndexOffset:1500}).addTo(konKatman);
+   sokakAc(l[0].s)}catch(h){mesgul(false);tost('Sokak listesi yüklenemedi. Bağlantını denetleyip yeniden dene.')}},
+  h=>{mesgul(false);tost(KHATA[h.code]||KHATA[2])},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+document.getElementById('konumD').onclick=konumBul;
 
 // Gezinme
-const tumBolgeler=()=>{sokakKapat();arama='';bolge=null;secili=null;fSt=fTema=null;draw();tumPanel();kenarYaz();sigdir(SINIR)};
+const tumBolgeler=()=>{sokakKapat();arama='';bolge=mahalle=alan=null;secili=null;fSt=fTema=null;draw();tumPanel();kenarYaz();sigdir(SINIR)};
 // Dar ekranda daire kenarlara kadar açılır: bir kademe uzaklaşıp işaretler üst üste binmesin
 const bolgeyeGit=b=>{const dar=innerWidth<861;sigdir(L.latLng(b.lat,b.lng).toBounds(YAR*2+(dar?0:300)),{maxZoom:16,pay:dar?4:16})};
-const secBolge=id=>{if(!bul(id))return;sokakKapat();bolge=id;secili=null;draw();bolgePanel();
- const b=bul(id);bolgeyeGit(b)};
+const bolgeSigdir=()=>sigdir(ilceBul(bolge).k,{maxZoom:15,pay:innerWidth<861?4:16});
+const secBolge=ad=>{if(!ilceBul(ad))return;sokakKapat();arama='';bolge=ad;mahalle=alan=secili=null;draw();bolgePanel();bolgeSigdir()};
+const secMahalle=m=>{sokakKapat();arama='';mahalle=m;alan=secili=null;draw();mahallePanel();
+ // Mahallenin sokaklarının kapladığı alana yaklaşılır; uçtaki birkaç sokak görüntüyü açmasın diye %4 pay bırakılır
+ const i=SV.mah[m][1];yolGetir(i).then(y=>{if(mahalle!==m||sokak)return;const n=SV.ms[m].flatMap(s=>y[s.j].replace('!','').split(' ').flatMap(coz)),u=k=>{const l=n.map(p=>p[k]).sort((a,b)=>a-b),q=Math.floor(l.length*.04);return[l[q],l[l.length-1-q]]},[a,b]=u(0),[c,d]=u(1);
+  sigdir([[a,c],[b,d]],{maxZoom:16,pay:innerWidth<861?10:40})}).catch(()=>{const c=SV.mah[m];ortala([c[2],c[3]],15)})};
+const secAlan=id=>{const a=bul(id);if(!a)return;sokakKapat();arama='';bolge=a.ilce;mahalle=secili=null;alan=id;draw();alanPanel();bolgeyeGit(a)};
 const goster=id=>{const k=K.find(x=>x.id===id);if(!k)return;
- sokakKapat();bolge=k.b;
+ sokakKapat();alan=k.b;bolge=bul(alan).ilce;mahalle=null;
  secili=id;draw();detayPanel(k);ortala([k.lat,k.lng],17)};
 
 // Olaylar
 panel.addEventListener('click',e=>{
- const bs=e.target.closest('[data-s]');if(bs)return sokakAc(bulunan[+bs.dataset.s]);
+ const bs=e.target.closest('[data-s]');if(bs){const s=bulunan[+bs.dataset.s];if(!e.target.closest('#yakinlar')){yakin=null;konKatman.clearLayers()}return sokakAc(s)}
+ if(e.target.closest('#konumP'))return konumBul();
  if(e.target.closest('#araSil')){arama='';const a=document.getElementById('araInp');a.value='';araYenile();a.focus();return}
  if(e.target.closest('#araYine')){svHata=false;listeyiGetir();araYenile();return}
- if(e.target.closest('#geriS')){const s=sokak;sokakKapat();draw();tumPanel();const i=bulunan.indexOf(s);if(i>=0)odakla(`[data-s="${i}"]`);return}
+ if(e.target.closest('#geriS')){const s=sokak;sokakKapat();draw();if(!arama&&mahalle!==null)mahallePanel();else if(bolge)bolgePanel();else tumPanel();const i=bulunan.indexOf(s);if(i>=0)odakla(`[data-s="${i}"]`);return}
  if(sokak){const sy=e.target.closest('.sy');if(sy){const p=+sy.dataset.p,k=sid(sokak);if(up(k)===p)delete D.puan[k.id];else D.puan[k.id]=p;uyar(kaydet());
   document.getElementById('puan').innerHTML=sokakPuanHtml(sokak);odakla(`.sy[data-p="${p}"]`)}return}
  const k=K.find(x=>x.id===secili);
@@ -673,8 +779,11 @@ panel.addEventListener('click',e=>{
  if(e.target.closest('#temizle')){fSt=fTema=null;suzYenile('[data-st=""]');return}
  const bk=e.target.closest('[data-b]');if(bk)return secBolge(bk.dataset.b);
  const it=e.target.closest('[data-id]');if(it)return goster(it.dataset.id);
+ const om=e.target.closest('[data-m]');if(om)return secMahalle(+om.dataset.m);
+ const oa=e.target.closest('[data-o]');if(oa)return secAlan(oa.dataset.o);
  if(e.target.closest('#geriT'))return tumBolgeler();
- if(e.target.closest('#geriB')){secili=null;draw();bolgePanel();const b=bul(bolge);bolgeyeGit(b)}});
+ if(e.target.closest('#geriBo')||e.target.closest('#geriO'))return secBolge(bolge);
+ if(e.target.closest('#geriB')){secili=null;draw();alanPanel();bolgeyeGit(bul(alan))}});
 // Yorum gönder
 panel.addEventListener('submit',e=>{if(e.target.id!=='yf')return;e.preventDefault();
  const k=K.find(x=>x.id===secili);if(!k)return;
@@ -790,10 +899,9 @@ function arkaplan(){            /* sayfadaki harita öğeleri, bir kez okunur */
  const tema=acikMi()?'acik':'koyu',l=[];
  document.querySelectorAll('#map .leaflet-tile-pane>.leaflet-layer').forEach(k=>{const s=['gri-Base','sonuk'].find(x=>k.classList.contains(x));
   [...k.children].sort((a,b)=>a.style.zIndex-b.style.zIndex).forEach(c=>c.querySelectorAll('.leaflet-tile-loaded').forEach(i=>{if(i.naturalWidth)l.push({r:i.getBoundingClientRect(),a:i.style.opacity===''?1:+i.style.opacity,ciz:(x,r)=>x.drawImage(karo(i,s,tema),r.x,r.y,r.width,r.height)})}))});
- document.querySelectorAll('#map .leaflet-overlay-pane path').forEach(y=>{const s=getComputedStyle(y);if(/yol/.test(y.className.baseVal)){const g=y.ownerSVGElement,q=g.getBoundingClientRect(),v=g.viewBox.baseVal,d=y.getAttribute('d');if(!d||!v.width)return;
-   l.push({r:y.getBoundingClientRect(),a:1,ciz:x=>{const a=x.globalAlpha,o=q.width/v.width,p=new Path2D(d);x.save();x.translate(q.x-v.x*o,q.y-v.y*o);x.scale(o,o);if(s.fill!=='none'){x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill(p)}x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.lineCap=x.lineJoin='round';if(s.strokeDasharray!=='none')x.setLineDash(s.strokeDasharray.split(',').map(parseFloat));x.stroke(p);x.restore()}});return}
-  l.push({r:y.getBoundingClientRect(),a:1,ciz:(x,r)=>{const a=x.globalAlpha;x.beginPath();x.ellipse(r.x+r.width/2,r.y+r.height/2,r.width/2,r.height/2,0,0,7);x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill();x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.stroke();x.globalAlpha=a}})});
- document.querySelectorAll('#map .pill').forEach(y=>{const s=getComputedStyle(y);l.push({r:y.getBoundingClientRect(),a:1,ciz:(x,r)=>{x.beginPath();x.roundRect?x.roundRect(r.x,r.y,r.width,r.height,r.height/2):x.rect(r.x,r.y,r.width,r.height);x.fillStyle=s.backgroundColor;x.fill();x.fillStyle=s.color;x.font=`600 ${s.fontSize} Montserrat,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(y.textContent,r.x+r.width/2,r.y+r.height/2)}})});
+ document.querySelectorAll('#map .leaflet-overlay-pane path').forEach(y=>{const s=getComputedStyle(y);const g=y.ownerSVGElement,q=g.getBoundingClientRect(),v=g.viewBox.baseVal,d=y.getAttribute('d');if(!d||!v.width)return;
+   l.push({r:y.getBoundingClientRect(),a:1,ciz:x=>{const a=x.globalAlpha,o=q.width/v.width,p=new Path2D(d);x.save();x.translate(q.x-v.x*o,q.y-v.y*o);x.scale(o,o);if(s.fill!=='none'){x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill(p)}x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.lineCap=x.lineJoin='round';if(s.strokeDasharray!=='none')x.setLineDash(s.strokeDasharray.split(',').map(parseFloat));x.stroke(p);x.restore()}})});
+ document.querySelectorAll('#map .pill').forEach(y=>{const s=getComputedStyle(y);l.push({r:y.getBoundingClientRect(),a:1,ciz:(x,r)=>{x.beginPath();x.roundRect?x.roundRect(r.x,r.y,r.width,r.height,r.height/2):x.rect(r.x,r.y,r.width,r.height);x.fillStyle=s.backgroundColor;x.fill();if(s.fontSize==='0px')return;x.fillStyle=s.color;x.font=`600 ${s.fontSize} Montserrat,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(y.textContent,r.x+r.width/2,r.y+r.height/2)}})});
  document.querySelectorAll('#map .mk').forEach(y=>{const v=y.querySelector('svg'),i=isaretResmi(v,y.classList.contains('sel'));if(i)l.push({r:v.getBoundingClientRect(),a:y.classList.contains('dim')?.3:1,ciz:(x,r)=>x.drawImage(i,r.x,r.y,r.width,r.height)})});
  return l}
 const imlecli=matchMedia('(hover: hover)').matches;
