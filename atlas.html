@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Yaya Payı Atlası (Beta)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sade, sokak tabelası gibi net; bir ürün maketi
+   IDEA: belediye kaldırım planı + yol işaretleri
+   PICTURE: gerçek İzmir haritası (harita / uydu), üç bölge işaretli; bölge seçince o bölgenin örnek kesimleri
+   COLOUR and TYPE: asfalt, yol çizgisi sarısı, uyarı turuncusu, kaldırım taşı; Poppins + Inter
+   LAYOUT: üst çubuk, bölge düğmeleri, filtreler, solda harita, sağda panel; telefonda harita üstte panel altta */
+:root{color-scheme:light;
+--bg:#F2F1EC;--ink:#161616;--soft:#4D4B47;--muted:#6B6963;--card:#FBFAF6;--line:#D2CFC7;--block:#E2DFD7;--road:#E7E5DE;
+--sari:#F2C230;--turuncu:#D9622B;--yesil:#3F7D58;--gri:#8A8781}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Poppins,Arial,sans-serif;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:20px}
+.logo i{width:14px;height:14px;background:var(--sari);border:2px solid var(--ink)}
+.geri{font-family:Poppins,Arial,sans-serif;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:6px 14px}
+.geri:hover{background:var(--sari);border-color:var(--sari)}
+.geri:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.chips .fh{font-size:13px;color:var(--muted);margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+.chip{font:600 14px Inter,Arial,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip:focus-visible,.zb:focus-visible,.close:focus-visible,.bk:focus-visible,.it:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:560px}
+.mapwrap{position:relative;overflow:hidden;background:var(--road)}
+#map{position:absolute;inset:0;width:100%;height:100%;background:var(--road);font-family:Inter,Arial,sans-serif}
+.leaflet-container a{color:#0b5cad}
+.leaflet-marker-icon:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px;border-radius:50%}
+.bpill{background:none;border:0}
+.bpill:focus-visible{outline:0}
+.bpill .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px Poppins,Arial,sans-serif;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;border:2px solid var(--sari);cursor:pointer}
+.bpill:hover .pill,.bpill:focus-visible .pill{background:var(--sari);color:var(--ink);border-color:var(--ink)}
+.bpill:focus-visible .pill{outline:3px solid var(--turuncu);outline-offset:3px}
+.zoom{z-index:1000;position:absolute;right:16px;top:16px;display:flex;flex-direction:column;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.zb{width:44px;height:44px;border:0;background:var(--card);color:var(--ink);font:600 22px Poppins,Arial,sans-serif;cursor:pointer}
+.zb+.zb{border-top:1.5px solid var(--line)}
+.kat{z-index:1000;position:absolute;right:72px;top:16px;display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.kat button{font:600 14px Poppins,Arial,sans-serif;min-height:44px;padding:6px 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.kat button+button{border-left:1.5px solid var(--line)}
+.kat button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.kat button:focus-visible{outline:3px solid var(--turuncu);outline-offset:-3px}
+.legend{z-index:1000;position:absolute;left:16px;bottom:28px;display:flex;flex-wrap:wrap;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:6px}
+.panel{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--bg);overflow-y:auto}
+.empty{color:var(--soft)}
+.empty h2{font-size:24px;line-height:1.15;margin-bottom:8px;color:var(--ink)}
+.photo{position:relative;overflow:hidden;aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--block) 0 14px,var(--card) 14px 28px);border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.th{position:relative;overflow:hidden;aspect-ratio:4/3;padding:0;border:2px solid var(--line);border-radius:8px;background:repeating-linear-gradient(135deg,var(--block) 0 8px,var(--card) 8px 16px);color:var(--muted);font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.th[aria-pressed=true]{border-color:var(--ink)}
+.th:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:14px;padding:6px 14px;border-radius:999px;background:var(--block)}
+.ic{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.ic svg{width:24px;height:24px}
+.lbl{font-size:13px;color:var(--muted);margin:0}
+.panel h2{font-size:26px;line-height:1.1}
+.panel h3{font-size:15px;margin-bottom:6px}
+.dl{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;font-size:14px}
+.dl div+div{border-top:1px solid var(--line)}
+.dl dt{color:var(--soft)}
+.dl dd{margin:0;font-weight:600;text-align:right}
+.close{align-self:flex-start;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Poppins,Arial,sans-serif;cursor:pointer}
+.bl{display:flex;flex-direction:column;gap:8px}
+.bk{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.bk strong{font-family:Poppins,Arial,sans-serif;font-size:17px}
+.bk span{display:block;font-size:14px;color:var(--soft)}
+.bk:hover,.it:hover{background:var(--sari)}
+.liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.it small{color:var(--soft);font-size:13px}
+.it.dim{opacity:.4}
+.mk{background:none;border:0}
+.mk svg{display:block;overflow:visible;cursor:pointer}
+.mk.sel .ring{stroke:var(--ink);stroke-width:4}
+.mk.dim{opacity:.25}
+.hayali{display:inline-block;align-self:flex-start;font:600 12px Poppins,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--turuncu);color:#161616}
+[hidden]{display:none!important}
+.photo .oz{position:absolute;left:8px;top:8px;z-index:2;font:600 12px Poppins,Arial,sans-serif;padding:4px 10px;border-radius:6px;background:var(--ink);color:#fff}
+.th .bg{position:absolute;right:4px;bottom:4px;z-index:2;display:flex;align-items:center;gap:3px;background:var(--ink);color:#fff;font:600 11px Inter,Arial,sans-serif;padding:2px 6px;border-radius:6px}
+.th .bg svg{width:11px;height:11px}
+.aks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 14px Poppins,Arial,sans-serif;cursor:pointer}
+.btn:hover{background:var(--block)}
+.btn.pri{background:var(--sari)}
+.btn.pri:hover{background:#E5B52A}
+.lk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px Inter,Arial,sans-serif;cursor:pointer}
+.lk svg{width:18px;height:18px}
+.lk[aria-pressed=true]{background:var(--sari)}
+.btn:focus-visible,.lk:focus-visible,.sy:focus-visible,#yf input:focus-visible,#yf textarea:focus-visible{outline:3px solid var(--turuncu);outline-offset:2px}
+.ys{position:relative;display:inline-block;line-height:0;vertical-align:middle}
+.ys-b,.ys-d{display:flex}
+.ys-d{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
+.ys svg{flex:none}
+.puan{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.puan .ust{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.puan .ust strong{font:600 22px Poppins,Arial,sans-serif;line-height:1}
+.sy-sira{display:flex}
+.sy{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer}
+.yust{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.yust h3{margin:0}
+#yf{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#yf label{font-size:14px;font-weight:600}
+#yf input,#yf textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);padding:10px 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;resize:vertical}
+.yor{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.yor li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.yor .yu{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.yor .yu strong{color:var(--ink);font-size:14px;word-break:break-all}
+.yor p{margin:6px 0 8px;font-size:15px;overflow-wrap:anywhere}
+.yor .ya{display:flex;gap:8px;flex-wrap:wrap}
+.benim{font:600 11px Poppins,Arial,sans-serif;padding:2px 8px;border-radius:6px;background:var(--ink);color:#fff;margin-right:6px}
+@media(min-width:861px){body{height:100vh;min-height:680px}.main{min-height:0}}
+@media(max-width:860px){.main{grid-template-columns:1fr;flex:none}.mapwrap{height:60vh;min-height:420px}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}.kat{left:16px;right:auto;top:16px}.legend{bottom:46px}}
+@media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="geri" href="index.html">← Yaya Payı</a>
+  <div class="logo"><i></i>Yaya Payı Atlası (Beta)</div>
+</header>
+<nav class="chips" aria-label="Filtreler" id="chips"></nav>
+<div class="main">
+  <div class="mapwrap" id="wrap">
+    <div id="map" role="region" aria-label="İzmir haritası: Alsancak, Bostanlı ve Bornova bölgeleri"></div>
+    <div class="zoom">
+      <button class="zb" id="zin" aria-label="Yakınlaştır">+</button>
+      <button class="zb" id="zout" aria-label="Uzaklaştır">−</button>
+      <button class="zb" id="zreset" aria-label="Tüm İzmir görünümüne dön" style="font-size:16px">⤢</button>
+    </div>
+    <div class="kat" id="kat" role="group" aria-label="Harita katmanı">
+      <button type="button" data-k="harita" aria-pressed="true">Harita</button>
+      <button type="button" data-k="uydu" aria-pressed="false">Uydu</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+{
+const ST={acik:{ad:'Açık',renk:'var(--yesil)'},dar:{ad:'Daralmış',renk:'var(--sari)'},kapali:{ad:'Kapalı',renk:'var(--turuncu)'}};
+const shape=(s,r)=>s==='acik'?`<circle r="${r}" fill="${ST[s].renk}"/>`
+ :s==='dar'?`<path d="M0 ${-r-3} L${r+3} 0 L0 ${r+3} L${-r-3} 0Z" fill="${ST[s].renk}" stroke="#161616" stroke-width="2"/>`
+ :`<rect x="${-r+1}" y="${-r+1}" width="${2*r-2}" height="${2*r-2}" fill="${ST[s].renk}"/>`;
+const ICON={
+ masa:['Masa / sandalye','<ellipse cx="12" cy="9" rx="8" ry="2.5"/><path d="M12 11.5V21M8 21h8"/>'],
+ arac:['Park etmiş araç','<path d="M3 16v-4l3-4h12l3 4v4zM3 16h18"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/>'],
+ zemin:['Bozuk zemin','<path d="M3 20h18M5 20l3-6 3 3 3-7 3 5 2-2"/>'],
+ yaya:['Yaya','<circle cx="12" cy="4.5" r="2.2"/><path d="M12 7v7M12 9l-4 4M12 9l4 3M12 14l-3 7M12 14l3 7"/>'],
+ tekerlekli:['Tekerlekli sandalye','<circle cx="9" cy="4" r="2"/><path d="M9 6v6h6l2 6M9 9h5"/><circle cx="9" cy="16" r="5"/>'],
+ bebek:['Bebek arabası','<path d="M4 8h12l-2 7H6zM16 8l3-4"/><circle cx="7" cy="19" r="2"/><circle cx="14" cy="19" r="2"/>']};
+const icon=k=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k][1]}</svg>${ICON[k][0]}</span>`;
+const TEMA=['Erişilebilirlik','Ticari kullanım','Sosyal yaşam'];
+const LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
+
+// Üç çalışma bölgesi. Konumlar yaklaşık gerçek merkezlerdir.
+const B=[
+ {id:'alsancak',ad:'Alsancak',ilce:'Konak',lat:38.4340,lng:27.1430,aciklama:'Konak ilçesinde, İzmir Körfezi kıyısında. Kent merkezine yakın.'},
+ {id:'bostanli',ad:'Bostanlı',ilce:'Karşıyaka',lat:38.4580,lng:27.0990,aciklama:'Karşıyaka ilçesinde, körfezin kuzey kıyısında. Bostanlı vapur iskelesi buradadır.'},
+ {id:'bornova',ad:'Bornova',ilce:'Bornova',lat:38.4665,lng:27.2185,aciklama:'Kent merkezinin kuzeydoğusunda bir ilçe. Ege Üniversitesi buradadır.'}];
+const bul=id=>B.find(b=>b.id===id);
+const YAR=950; // bölge dairesinin yarıçapı (m)
+// Her bölgede 6 HAYALİ örnek kesim. Durum, engel, ölçü ve fotoğraflar arayüzü göstermek içindir; gerçek veri değildir.
+const kayit=(b,n,dlat,dlng,st,tema,engel,kim,zemin,rampa,dok)=>({id:`${b.id}-${n}`,b:b.id,lat:b.lat+dlat,lng:b.lng+dlng,sokak:`Örnek Sokak ${n}`,st,tema,engel,kim,
+ olcu:[['Tekerlekli sandalye geçişi',{acik:'Rahat',dar:'Zor',kapali:'Geçilemiyor'}[st]],['Kaldırım genişliği',{acik:'Yeterli',dar:'Daralmış',kapali:'Tıkalı'}[st]],['Rampa',rampa],['Dokunsal yüzey',dok],['Zemin',zemin]],
+ foto:[1,2,3].map(i=>`foto/${b.id}-${n}-${i}.jpg`)});
+const [A1,B1,C1]=B;
+const K=[
+ kayit(A1,1,.0032,-.0025,'dar','Ticari kullanım',['masa'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
+ kayit(A1,2,.0011,.0034,'kapali','Erişilebilirlik',['arac'],['yaya','tekerlekli','bebek'],'Yer yer bozuk','Yok','Yok'),
+ kayit(A1,3,-.0018,.0011,'dar','Ticari kullanım',['masa','arac'],['tekerlekli'],'Düzgün','Var','Var'),
+ kayit(A1,4,-.0002,-.0038,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(A1,5,-.0040,.0042,'dar','Erişilebilirlik',['zemin'],['tekerlekli','yaya'],'Bozuk','Eksik','Yok'),
+ kayit(A1,6,.0026,.0009,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli','bebek'],'Düzgün','Yok','Yok'),
+ kayit(B1,1,.0030,.0020,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli'],'Bozuk','Yok','Yok'),
+ kayit(B1,2,.0008,-.0036,'dar','Ticari kullanım',['masa'],['bebek','tekerlekli'],'Düzgün','Var','Yok'),
+ kayit(B1,3,-.0021,.0007,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var, eğimi yüksek','Var'),
+ kayit(B1,4,.0004,.0041,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(B1,5,-.0036,-.0021,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli','bebek'],'Düzgün','Yok','Yok'),
+ kayit(B1,6,.0034,-.0030,'dar','Erişilebilirlik',['zemin','arac'],['tekerlekli','yaya'],'Bozuk','Eksik','Yok'),
+ kayit(C1,1,.0029,-.0033,'dar','Erişilebilirlik',['arac'],['tekerlekli','yaya'],'Düzgün','Eksik','Yok'),
+ kayit(C1,2,.0006,.0031,'kapali','Erişilebilirlik',['arac','zemin'],['yaya','tekerlekli','bebek'],'Bozuk','Yok','Yok'),
+ kayit(C1,3,-.0024,-.0006,'dar','Sosyal yaşam',['masa'],['bebek'],'Yer yer bozuk','Var','Yok'),
+ kayit(C1,4,.0002,-.0041,'acik','Sosyal yaşam',[],[],'Düzgün','Var, uygun eğimli','Var'),
+ kayit(C1,5,-.0038,.0038,'dar','Ticari kullanım',['masa','arac'],['tekerlekli','bebek'],'Düzgün','Var, eğimi yüksek','Yok'),
+ kayit(C1,6,.0036,.0014,'kapali','Ticari kullanım',['masa','arac'],['yaya','tekerlekli'],'Yer yer bozuk','Yok','Yok')];
+
+// ---- Hayali etkileşim verisi: puan, beğeni, yorum ----
+// Kayıt kimliğinden türeyen sabit rastgele sayılarla üretilir (her açılışta aynı). Gerçek kullanıcı verisi değildir.
+const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const sec=(r,arr,n)=>{const a=arr.slice(),o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(r()*a.length),1)[0]);return o};
+const KS=['sabahci','merakli','sakin','gezgin','kiyi','yavas','carsi','vapurcu','martili','mavi','ege','izmirli'];
+const KN=['yaya','yuruyucu','bisikletci','okur','komsu','ogrenci','fotografci','dolasan','pedal','gezgin'];
+const kullanici=r=>`${KS[Math.floor(r()*KS.length)]}_${KN[Math.floor(r()*KN.length)]}${10+Math.floor(r()*90)}`;
+const YH={
+ kapali:['Tekerlekli sandalyeyle geçemedim, karşı kaldırıma inmem gerekti.','Bebek arabasıyla ilerleyemedim, yola inmek zorunda kaldım.','Kaldırım bu kesimde kapanıyor gibi, yol kenarından yürüdüm.'],
+ dar:['Kaldırım dar; karşıdan biri gelince birimizin durması gerekiyor.','Geçilebiliyor ama zor, çocukla yan yana yürümek olmuyor.','Biraz daha yer olsa rahat geçilirdi.'],
+ acik:['Burası rahat, kaldırım geniş ve düzgün.','Hiç zorlanmadan yürüdüm, tekerlekli sandalyeyle de geçilir gibi.','Böyle kesimler çoğalsın, yürümesi keyifli.']};
+const YE={
+ arac:['Kaldırım kenarındaki araçlar geçişi kısıtlıyor; bir adım yer kalsa yeter.','Park edilen araçlar yüzünden kaldırımın bir kısmı kullanılamıyor.'],
+ masa:['Hem masaya hem yayaya yer var, ama burada iki kişi yan yana geçemiyor.','Masalar kaldırımın yarısını tutuyor; birkaç adım daha yer açılırsa herkes rahat eder.'],
+ zemin:['Zemin bozuk, taşlar oynuyor; dikkat etmek gerekiyor.','Bozuk zemin yüzünden bebek arabası sarsılıyor.']};
+const BAZ=new Date(2026,11,10);
+K.forEach(k=>{
+ const r=rng(hash(k.id));
+ const baz={acik:4.2,dar:3.1,kapali:1.9}[k.st],n=6+Math.floor(r()*30);let top=0;
+ for(let i=0;i<n;i++)top+=Math.max(1,Math.min(5,Math.round(baz+(r()+r()+r()-1.5)*1.6)));
+ k.pu={n,top};
+ k.fo=k.foto.map((src,i)=>({id:`${k.id}-f${i+1}`,src,no:i+1,b:Math.floor(r()*60)}));
+ const havuz=[...YH[k.st],...k.engel.flatMap(e=>YE[e]||[])];
+ if(/Yok|Eksik/.test(k.olcu[2][1]))havuz.push('Rampa olmadığı için bordürden inip çıkmak zor.');
+ k.yo=sec(r,havuz,3+(r()<.5?1:0)).map((m,i)=>{const d=new Date(BAZ);d.setDate(d.getDate()-2-Math.floor(r()*80));return{id:`${k.id}-y${i+1}`,kim:kullanici(r),m,b:Math.floor(r()*40),t:d.toISOString()}});
+});
+
+// Ziyaretçinin kendi puanı, beğenileri, yorumları ve fotoğrafları yalnızca bu tarayıcıda (localStorage) saklanır.
+const DEPO='yp-beta-v1';
+let D={puan:{},begen:{},yorum:{},foto:{}};
+try{const x=JSON.parse(localStorage.getItem(DEPO)||'null');if(x&&typeof x==='object')D={puan:x.puan||{},begen:x.begen||{},yorum:x.yorum||{},foto:x.foto||{}}}catch(e){}
+const kaydet=()=>{try{localStorage.setItem(DEPO,JSON.stringify(D));return true}catch(e){return false}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v.toFixed(1).replace('.',',');
+const trh=iso=>{const d=new Date(iso);return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
+const up=k=>{const u=Math.round(+D.puan[k.id]);return u>=1&&u<=5?u:0};
+const ort=k=>(k.pu.top+up(k))/(k.pu.n+(up(k)?1:0));
+const adet=k=>k.pu.n+(up(k)?1:0);
+const begS=(id,b)=>b+(D.begen[id]?1:0);
+const dizi=x=>Array.isArray(x)?x:[];
+
+// Harita katmanları
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:10,maxZoom:19});
+// Retina ekranda bir üst seviyeden karo istenir (net görüntü). Karolar 19'a kadar var, o yüzden retina'da 18'den sonra büyütülür, harita boşalmaz.
+const KT={keepBuffer:4,updateWhenIdle:false,maxZoom:20,maxNativeZoom:window.devicePixelRatio>1?18:19,detectRetina:true};
+const harita=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Harita: Esri, HERE, Garmin, OpenStreetMap katkıda bulunanlar'});
+const uydu=L.layerGroup([
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]);
+harita.addTo(map);
+const SINIR=[[38.41,27.06],[38.49,27.25]];
+map.fitBounds(SINIR);
+map.setMaxBounds([[38.20,26.80],[38.70,27.55]]);
+const katman=L.layerGroup().addTo(map);
+
+const kat=document.getElementById('kat');
+kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k==='uydu'){map.removeLayer(harita);uydu.addTo(map)}else{map.removeLayer(uydu);harita.addTo(map)}
+ kat.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+// Durum
+let bolge=null,secili=null,fSt=null,fTema=null;
+const sönük=k=>(fSt&&k.st!==fSt)||(fTema&&k.tema!==fTema);
+
+// Haritadaki öğeler: bölge daireleri, bölge etiketleri, seçili bölgenin 6 kesimi
+const draw=()=>{katman.clearLayers();
+ B.forEach(b=>{const act=bolge===b.id;
+  L.circle([b.lat,b.lng],{radius:YAR,color:'#161616',weight:act?3:2,dashArray:act?null:'6 8',fillColor:'#F2C230',fillOpacity:act?.08:.16,interactive:false}).addTo(katman);
+  if(!act)L.marker([b.lat,b.lng],{icon:L.divIcon({className:'bpill',html:`<span class="pill">${b.ad}</span>`,iconSize:[0,0]}),keyboard:true,title:`${b.ad} bölgesine git`,alt:b.ad}).on('click',()=>secBolge(b.id)).addTo(katman)});
+ if(bolge)K.filter(k=>k.b===bolge).forEach(k=>{
+  const html=`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle class="ring" r="20" fill="#FBFAF6" stroke="#D2CFC7" stroke-width="2"/>${shape(k.st,11)}</svg>`;
+  L.marker([k.lat,k.lng],{icon:L.divIcon({className:`mk${secili===k.id?' sel':''}${sönük(k)?' dim':''}`,html,iconSize:[44,44],iconAnchor:[22,22]}),keyboard:true,title:`${bul(k.b).ad}, ${k.sokak}: ${ST[k.st].ad} (hayali örnek)`,alt:k.sokak}).on('click',()=>goster(k.id)).addTo(katman)})};
+
+// Üst satırlar
+const chips=document.getElementById('chips');
+const chipHtml=()=>`<span class="fh">${bolge?'Filtrele:':'Filtrele (önce bir bölge seç):'}</span>`+[...Object.entries(ST).map(([k,v])=>`<button class="chip" data-st="${k}" aria-pressed="${fSt===k}"${bolge?'':' disabled'}>${v.ad}</button>`),
+ ...TEMA.map(t=>`<button class="chip" data-tema="${t}" aria-pressed="${fTema===t}"${bolge?'':' disabled'}>${t}</button>`)].join('');
+const yenileUst=()=>{chips.innerHTML=chipHtml()};
+
+// Paneller
+const panel=document.getElementById('panel');
+const say=l=>[['dar','daralmış'],['kapali','kapalı'],['acik','açık']].map(([s,a])=>[l.filter(k=>k.st===s).length,a]).filter(x=>x[0]).map(x=>`${x[0]} ${x[1]}`).join(' · ');
+const rozet=svg=>`<svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true">${svg}</svg>`;
+const tumPanel=()=>{panel.innerHTML=`<div class="empty"><h2>Bir bölge seç</h2><p>Haritada İzmir'in üç çalışma bölgesi işaretli. Aşağıdaki bölge kartlarından birine ya da haritadaki bölge etiketine bas: harita o bölgeye yaklaşır ve oradaki daralmış veya kapalı kaldırım kesimleri görünür.</p></div>
+ <div class="bl">${B.map(b=>`<button class="bk" type="button" data-b="${b.id}"><strong>${b.ad}</strong><span>${b.aciklama}</span></button>`).join('')}</div>
+ <span class="hayali">Hayali örnek veri</span>
+ <p class="lbl">Bölgeler gerçektir, ama bölgelerdeki kesimlerin durumu ve fotoğrafları arayüzü göstermek için hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`;panel.scrollTop=0};
+const bolgePanel=()=>{const b=bul(bolge),l=K.filter(k=>k.b===bolge);
+ panel.innerHTML=`<button class="close" id="geriT" type="button">← Tüm bölgeler</button>
+ <div><p class="lbl">${b.ilce}</p><h2>${b.ad}</h2></div>
+ <p style="margin:0;color:var(--soft)">${b.aciklama}</p>
+ <span class="hayali">Hayali örnek veri</span>
+ <div><h3>${l.length} örnek kesim</h3><p class="lbl">${say(l)}</p>
+ <ul class="liste">${l.map(k=>`<li><button class="it${sönük(k)?' dim':''}" type="button" data-id="${k.id}">${rozet(shape(k.st,11))}<span><strong>${k.sokak}</strong><br><small>${ST[k.st].ad} · ${k.tema} · ${fmt(ort(k))} / 5 puan</small></span></button></li>`).join('')}</ul></div>
+ <p class="lbl">Kesimlerin durumu ve fotoğrafları hayali örnektir. Gerçek kayıtlar saha çalışmasından gelecek.</p>`;panel.scrollTop=0};
+let secFoto=null,msgUyar=false;
+const STAR='<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"';
+const S1=(dolgu,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${STAR} fill="${dolgu}" stroke="#161616" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const S5=dolgu=>[0,1,2,3,4].map(()=>S1(dolgu,20)).join('');
+const yildiz=v=>`<span class="ys" role="img" aria-label="5 üzerinden ${fmt(v)}"><span class="ys-b">${S5('none')}</span><span class="ys-d" style="width:${v/5*100}%">${S5('#F2C230')}</span></span>`;
+const HEART=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="${d?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+const bildir=(id,t)=>{const e=document.getElementById(id);if(!e)return;e.textContent=t||'';e.hidden=!t};
+const uyar=ok=>{if(!ok&&!msgUyar){msgUyar=true;bildir('ymsg','Bu tarayıcı kayıt tutmuyor; yaptıkların sayfayı yenileyince silinir.')}};
+const odakla=q=>{const e=panel.querySelector(q);if(e)e.focus()};
+
+// Fotoğraflar: örnek fotoğraflar + ziyaretçinin eklediği fotoğraflar, beğeniye göre sıralı; en çok beğenilen otomatik öne çıkar
+const fotolar=k=>{
+ const u=dizi(D.foto[k.id]).filter(f=>f&&typeof f.id==='string'&&typeof f.src==='string'&&f.src.startsWith('data:image/jpeg;base64,')).map(f=>({id:f.id,src:f.src,no:0,b:0,benim:true}));
+ return [...k.fo,...u].map((f,i)=>({...f,i,s:begS(f.id,f.b)})).sort((a,b)=>b.s-a.s||a.i-b.i)};
+const galeriHtml=k=>{const l=fotolar(k),b=bul(k.b);
+ const c=l.find(f=>f.id===secFoto)||l[0];secFoto=c.id;
+ const ad=f=>f.benim?'Ziyaretçi fotoğrafı':`Örnek fotoğraf ${f.no}`;
+ return `<div class="photo"><span>${ad(c)}</span><img src="${c.src}" alt="${b.ad}, ${k.sokak}, ${ad(c).toLowerCase()}">${l[0].id===c.id?'<span class="oz">En çok beğenilen</span>':''}</div>
+ <div class="aks">
+  <button class="lk" id="fbeg" type="button" aria-pressed="${!!D.begen[c.id]}" aria-label="Bu fotoğrafı beğen, ${c.s} beğeni">${HEART(!!D.begen[c.id])}<span>${c.s}</span></button>
+  <button class="btn" id="fekle" type="button">Fotoğraf ekle</button>
+  ${c.benim?'<button class="btn" id="fsil" type="button">Fotoğrafımı sil</button>':''}
+ </div>
+ <p class="lbl" id="gmsg" role="status" hidden></p>
+ <div class="thumbs">${l.map(f=>`<button class="th" type="button" data-f="${f.id}" aria-pressed="${f.id===c.id}" aria-label="${ad(f)}, ${f.s} beğeni"><span>${f.benim?'Sen':f.no}</span><img src="${f.src}" alt=""><span class="bg">${HEART(true)}${f.s}</span></button>`).join('')}</div>
+ <p class="lbl" style="margin-top:8px">Fotoğraflar beğeniye göre sıralanır; en çok beğenilen büyük görünür.</p>
+ <input type="file" id="finp" accept="image/jpeg,image/png,image/webp" hidden>`};
+const puanHtml=k=>{const v=ort(k),u=up(k);
+ return `<div class="ust">${yildiz(v)}<strong>${fmt(v)}</strong><span class="lbl">/ 5 · ${adet(k)} değerlendirme</span></div>
+ <div><p class="lbl" id="pl">${u?`Senin puanın: ${u} yıldız`:'Bu sokağı sen de puanla:'}</p>
+ <div class="sy-sira" role="group" aria-labelledby="pl">${[1,2,3,4,5].map(i=>`<button class="sy" type="button" data-p="${i}" aria-pressed="${i===u}" aria-label="${i} yıldız ver">${S1(i<=u?'#F2C230':'none',28)}</button>`).join('')}</div>
+ ${u?'<p class="lbl">Aynı yıldıza tekrar basarsan puanın silinir.</p>':''}</div>`};
+const yorumlar=k=>{
+ const own=dizi(D.yorum[k.id]).filter(y=>y&&typeof y.id==='string'&&typeof y.m==='string').map(y=>({id:y.id,kim:String(y.kim||'Misafir'),m:y.m,b:0,t:y.t,benim:true,s:begS(y.id,0)})).reverse();
+ const dig=k.yo.map(y=>({...y,benim:false,s:begS(y.id,y.b)})).sort((a,b)=>b.s-a.s);
+ return [...own,...dig]};
+const yorumHtml=k=>yorumlar(k).map(y=>`<li><div class="yu"><strong>${esc(y.kim)}</strong><span>${y.benim?'<span class="benim">Senin yorumun</span>':''}${trh(y.t)}</span></div>
+ <p>${esc(y.m)}</p>
+ <div class="ya"><button class="lk" type="button" data-cb="${y.id}" aria-pressed="${!!D.begen[y.id]}" aria-label="Yorumu beğen, ${y.s} beğeni">${HEART(!!D.begen[y.id])}<span>${y.s}</span></button>${y.benim?`<button class="btn" type="button" data-cs="${y.id}">Sil</button>`:''}</div></li>`).join('');
+const galeriYenile=(k,q)=>{document.getElementById('galeri').innerHTML=galeriHtml(k);odakla(q)};
+const puanYenile=(k,q)=>{document.getElementById('puan').innerHTML=puanHtml(k);odakla(q)};
+const yorumYenile=(k,q)=>{document.getElementById('ylist').innerHTML=yorumHtml(k);document.getElementById('ysay').textContent=yorumlar(k).length;odakla(q)};
+const detayPanel=k=>{const b=bul(k.b);secFoto=null;
+ panel.innerHTML=`<button class="close" id="geriB" type="button">← ${b.ad}</button>
+ <span class="hayali">Hayali örnek veri</span>
+ <div id="galeri">${galeriHtml(k)}</div>
+ <div><p class="lbl">${b.ad} · ${b.ilce}</p><h2>${k.sokak}</h2></div>
+ <span class="st">${rozet(shape(k.st,11))}${ST[k.st].ad}</span>
+ <div class="puan" id="puan">${puanHtml(k)}</div>
+ <div><h3>Erişilebilirlik</h3><dl class="dl">${k.olcu.map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+ ${k.engel.length?`<div><p class="lbl">Engel</p><div class="row">${k.engel.map(icon).join('')}</div></div>`:''}
+ ${k.kim.length?`<div><p class="lbl">Kim zorlanıyor</p><div class="row">${k.kim.map(icon).join('')}</div></div>`:`<div><p class="lbl">Kim zorlanıyor</p><p style="margin:0;font-size:14px;color:var(--soft)">Bu örnekte zorlanan yok.</p></div>`}
+ <div class="row"><span class="tag">${k.tema}</span></div>
+ <p style="margin:0;color:var(--soft)">${LOREM}</p>
+ <p class="lbl">Gözlem tarihi: gg.aa.yyyy · Fotoğraf ve bilgiler hayali örnektir.</p>
+ <section aria-labelledby="yh">
+  <div class="yust"><h3 id="yh">Yorumlar (<span id="ysay">${yorumlar(k).length}</span>)</h3><button class="btn pri" id="yekle" type="button" aria-expanded="false" aria-controls="yf">Yorum ekle</button></div>
+  <form id="yf" hidden>
+   <label for="yk">Kullanıcı adın (isteğe bağlı)</label>
+   <input id="yk" type="text" maxlength="24" autocomplete="off" placeholder="Örn. sabahci_yaya">
+   <label for="ym">Yorumun</label>
+   <textarea id="ym" rows="4" maxlength="280" required placeholder="Bu sokakta ne gördün?"></textarea>
+   <p class="lbl">En fazla 280 karakter. Telefon, adres gibi kişisel bilgi yazma.</p>
+   <div class="row"><button class="btn pri" type="submit">Gönder</button><button class="btn" type="button" id="yiptal">Vazgeç</button></div>
+  </form>
+  <p class="lbl" id="ymsg" role="status" hidden></p>
+  <ul class="yor" id="ylist">${yorumHtml(k)}</ul>
+  <p class="lbl" style="margin-top:10px">Yorumlar, beğeniler ve puanlar hayali örnektir. Bu sürümde senin eklediklerin yalnızca bu tarayıcıda saklanır; başkaları göremez.</p>
+ </section>`;panel.scrollTop=0};
+
+// Gezinme
+const tumBolgeler=()=>{bolge=null;secili=null;yenileUst();draw();tumPanel();map.fitBounds(SINIR)};
+const secBolge=id=>{if(!bul(id))return;bolge=id;secili=null;yenileUst();draw();bolgePanel();
+ const b=bul(id);map.fitBounds(L.latLng(b.lat,b.lng).toBounds(YAR*2+300),{maxZoom:16,padding:[16,16]})};
+const goster=id=>{const k=K.find(x=>x.id===id);if(!k)return;
+ if(bolge!==k.b){bolge=k.b;yenileUst()}
+ secili=id;draw();detayPanel(k);map.setView([k.lat,k.lng],17)};
+
+// Olaylar
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;
+ if(b.dataset.st)fSt=fSt===b.dataset.st?null:b.dataset.st;else fTema=fTema===b.dataset.tema?null:b.dataset.tema;
+ chips.innerHTML=chipHtml();draw();if(bolge&&!secili)bolgePanel();
+ const f=b.dataset.st?chips.querySelector(`[data-st="${b.dataset.st}"]`):chips.querySelector(`[data-tema="${b.dataset.tema}"]`);if(f)f.focus()});
+panel.addEventListener('click',e=>{
+ const k=K.find(x=>x.id===secili);
+ if(k){
+  const th=e.target.closest('.th');if(th){secFoto=th.dataset.f;galeriYenile(k,`.th[data-f="${secFoto}"]`);return}
+  if(e.target.closest('#fbeg')){const id=secFoto;if(D.begen[id])delete D.begen[id];else D.begen[id]=true;uyar(kaydet());galeriYenile(k,'#fbeg');return}
+  if(e.target.closest('#fekle')){document.getElementById('finp').click();return}
+  if(e.target.closest('#fsil')){const id=secFoto;D.foto[k.id]=dizi(D.foto[k.id]).filter(f=>f.id!==id);delete D.begen[id];secFoto=null;uyar(kaydet());galeriYenile(k,'#fekle');return}
+  const sy=e.target.closest('.sy');if(sy){const p=+sy.dataset.p;if(up(k)===p)delete D.puan[k.id];else D.puan[k.id]=p;uyar(kaydet());puanYenile(k,`.sy[data-p="${p}"]`);return}
+  const ye=e.target.closest('#yekle');if(ye){const f=document.getElementById('yf');f.hidden=!f.hidden;ye.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)document.getElementById('ym').focus();return}
+  if(e.target.closest('#yiptal')){const f=document.getElementById('yf');f.hidden=true;f.reset();document.getElementById('yekle').setAttribute('aria-expanded','false');odakla('#yekle');return}
+  const cb=e.target.closest('[data-cb]');if(cb){const id=cb.dataset.cb;if(D.begen[id])delete D.begen[id];else D.begen[id]=true;uyar(kaydet());yorumYenile(k,`[data-cb="${id}"]`);return}
+  const cs=e.target.closest('[data-cs]');if(cs){const id=cs.dataset.cs;D.yorum[k.id]=dizi(D.yorum[k.id]).filter(y=>y.id!==id);delete D.begen[id];uyar(kaydet());yorumYenile(k,'#yekle');return}
+ }
+ const bk=e.target.closest('.bk');if(bk)return secBolge(bk.dataset.b);
+ const it=e.target.closest('.it');if(it)return goster(it.dataset.id);
+ if(e.target.closest('#geriT'))return tumBolgeler();
+ if(e.target.closest('#geriB')){secili=null;draw();bolgePanel();const b=bul(bolge);map.fitBounds(L.latLng(b.lat,b.lng).toBounds(YAR*2+300),{maxZoom:16,padding:[16,16]})}});
+// Yorum gönder
+panel.addEventListener('submit',e=>{if(e.target.id!=='yf')return;e.preventDefault();
+ const k=K.find(x=>x.id===secili);if(!k)return;
+ const m=document.getElementById('ym').value.trim();
+ if(m.length<3){bildir('ymsg','Yorum en az 3 karakter olmalı.');return}
+ const kim=document.getElementById('yk').value.trim().slice(0,24)||'Misafir';
+ D.yorum[k.id]=[...dizi(D.yorum[k.id]),{id:`${k.id}-u${Date.now()}`,kim,m:m.slice(0,280),t:new Date().toISOString()}];
+ const ok=kaydet();
+ e.target.reset();e.target.hidden=true;document.getElementById('yekle').setAttribute('aria-expanded','false');
+ yorumYenile(k,'#yekle');bildir('ymsg',ok?'Yorumun eklendi.':'Yorumun eklendi, ama bu tarayıcı kayıt tutmuyor; sayfayı yenileyince silinir.')});
+// Fotoğraf ekle: seçilen dosya küçültülüp JPEG olarak bu tarayıcıda saklanır
+const kucult=f=>new Promise((ok,hata)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);const o=Math.min(1,960/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*o));c.height=Math.max(1,Math.round(im.naturalHeight*o));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};
+ im.onerror=()=>{URL.revokeObjectURL(u);hata()};im.src=u});
+panel.addEventListener('change',e=>{if(e.target.id!=='finp')return;
+ const k=K.find(x=>x.id===secili),f=e.target.files&&e.target.files[0];e.target.value='';if(!k||!f)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)){bildir('gmsg','Sadece JPG, PNG veya WebP fotoğraf ekleyebilirsin.');return}
+ if(f.size>15*1024*1024){bildir('gmsg','Fotoğraf çok büyük (en fazla 15 MB).');return}
+ if(dizi(D.foto[k.id]).length>=4){bildir('gmsg','Bu sokağa en fazla 4 fotoğraf ekleyebilirsin.');return}
+ bildir('gmsg','Fotoğraf hazırlanıyor…');
+ kucult(f).then(src=>{
+  const id=`${k.id}-u${Date.now()}`,onceki=D.foto[k.id];
+  D.foto[k.id]=[...dizi(onceki),{id,src}];
+  if(!kaydet()){D.foto[k.id]=onceki||[];if(!onceki)delete D.foto[k.id];bildir('gmsg','Fotoğraf kaydedilemedi: tarayıcı depolaması dolu ya da kapalı.');return}
+  if(secili===k.id){secFoto=id;galeriYenile(k,`.th[data-f="${id}"]`);bildir('gmsg','Fotoğrafın eklendi.')}
+ }).catch(()=>bildir('gmsg','Fotoğraf açılamadı.'))});
+// Fotoğraf varsa görünür, yoksa yer tutucu kalır
+panel.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='visible'},true);
+panel.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+
+document.getElementById('legend').innerHTML=Object.entries(ST).map(([k,v])=>`<span><svg width="22" height="22" viewBox="-14 -14 28 28" aria-hidden="true">${shape(k,9)}</svg>${v.ad}</span>`).join('');
+document.getElementById('zin').onclick=()=>map.zoomIn();
+document.getElementById('zout').onclick=()=>map.zoomOut();
+document.getElementById('zreset').onclick=()=>tumBolgeler();
+
+yenileUst();draw();tumPanel();
+}
+</script>
+</body>
+</html>
