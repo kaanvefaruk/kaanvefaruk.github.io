@@ -6,7 +6,7 @@ Derleme tarihi: 14 Aralık 2026. 30 ilçe, 26.253 sokak, cadde ve bulvar.
 | --- | --- |
 | `sokaklar.json` | Arama listesi: ilçeler, mahalleler, mahalle mahalle sokak adları. `~` ile başlayan adın konumu yaklaşıktır. |
 | `yol/<ilçe>.json` | Sokakların konumu, arama listesiyle aynı sırada. Kodlama: Encoded Polyline, 5 basamak. `!` ile başlayan kayıt tek noktadır. Dizinin son öğesi uzun sokakların nerede bölündüğünü tutar: `ad` kavşak adları, `p` sokak sırasına göre her parça için çizgi sayısı, uzunluk (metre), baş ve son. |
-| `sinir.json` | 30 ilçenin sınırı, `sokaklar.json` içindeki ilçe sırasıyla. Kaynak çizgiden en çok 2 metre ayrılır, adalar dahildir. Harita gösterimi içindir, resmî sınır belgesi değildir. |
+| `sinir.json` | 30 ilçenin sınırı, `sokaklar.json` içindeki ilçe sırasıyla. Her ilçe `halka halka…;aralık aralık…` biçimindedir: halkalar sıkıştırılmış çizgi (5 basamak), aralıklar her halkanın kıyı kenarlarıdır (`baş-son`, k. kenar k. noktadan sonrakine). Kara sınırı İzmir Büyükşehir Belediyesi'nden, kıyı ve adalar OpenStreetMap'ten; kıyı, OpenStreetMap kıyı çizgisine (`natural=coastline`) göre ayrılır. Kaynak çizgiden en çok 2 metre ayrılır. Atlas kıyıda çizgi çizmez. Harita gösterimi içindir, resmî sınır belgesi değildir. |
 
 ## Kaynaklar
 

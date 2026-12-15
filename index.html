@@ -17,7 +17,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&text=Bir%20Ad%C4%B1mYe&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -56,7 +55,7 @@
     .kahraman {
       position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip;
       cursor: none;                      /* mercek imleç gibi davranır */
-      -webkit-user-select: none; user-select: none; touch-action: pan-y;
+      -webkit-user-select: none; user-select: none; touch-action: none; touch-action: pinch-zoom;   /* parmakla sürükleme merceği gezdirir, sayfayı kaydırmaz; aşağıya "Projeyi tanı" indirir */
     }
     a { color: inherit; cursor: pointer; }
 
@@ -90,7 +89,7 @@
     }
     .mercek.hazir { opacity: 1; }
     /* Sıvı cam: kenarda parlama çizgisi (mercekler, anahtar, ayarlar ve masa sürgüsü ortak) */
-    .mercek::before, .anahtar::before, .ayarac::before, .ayarlar::before, .masaAyar::before, .buyutec::before, .camhalka::before {
+    .mercek::before, .anahtar::before, .ayarac::before, .ayarlar::before, .masaAyar::before, .buyutec::before {
       content: ""; opacity: var(--parlak); position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       padding: var(--kalin, 1.5px);
       background: conic-gradient(from -45deg, rgba(255,255,255,.95), rgba(255,255,255,.12) 18%, rgba(255,255,255,.04) 34%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.04) 66%, rgba(255,255,255,.12) 82%, rgba(255,255,255,.95));
@@ -212,14 +211,7 @@
     .dugmeler .dugme { margin-top: 0; }
     main, .kapanis { overflow-x: clip; }
 
-    /* 1. Dört konu */
-    .giris { padding-top: clamp(110px, 15vw, 210px); padding-bottom: clamp(90px, 12vw, 170px); }
-    .giris h2 { max-width: 15em; }
-    .konular { margin-top: clamp(30px, 4vw, 56px); max-width: 31em; font-size: clamp(20px, 2.3vw, 32px); line-height: 1.55; letter-spacing: -.018em; color: var(--ikincil); }
-    .konular strong { font-weight: 600; color: var(--metin); white-space: nowrap; }
-    .konular svg { width: 1.3em; height: 1.3em; margin: 0 .3em 0 .1em; padding: .22em; border-radius: 50%; background: var(--sari); color: #1d1d1f; vertical-align: -.32em; }
-
-    /* 2. Yaya payı: kaydırdıkça kaldırım boyunca yürünür. Betik yoksa ya da hareket azaltılmışsa dört ayrı kesit görünür */
+    /* 1. Yaya payı: kaydırdıkça kaldırım boyunca yürünür. Betik yoksa ya da hareket azaltılmışsa dört ayrı kesit görünür */
     .sahne { overflow: hidden; overflow: clip; }
     .adimlar { list-style: none; }
     .adim { padding: 0 var(--yan) clamp(56px, 8vw, 96px); max-width: 1720px; margin: 0 auto; }
@@ -227,6 +219,7 @@
     .adim h3 { font-size: clamp(36px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -.035em; }
     .kesit { display: block; width: 100%; height: auto; margin-top: 28px; border-radius: 24px; }
     .serit { display: none; }
+    :root:not(.yurur) .adimlar { padding-top: clamp(110px, 15vw, 210px); }   /* yürüyüş yoksa ilk başlık anlatımın kenarına yapışmasın */
     .yurur .yuruyus { height: 460vh; }
     .yurur .sahne { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; }
     .yurur .adimlar { flex: 1; display: grid; align-items: end; padding-bottom: clamp(24px, 4.5vh, 48px); }
@@ -238,7 +231,7 @@
     .dunya { left: 0; top: 0; height: 100%; width: calc(var(--boy) * 10.16667); will-change: transform; }
     .yuruyen { left: 0; top: 0; width: calc(var(--boy) * .136); height: calc(var(--boy) * .136); overflow: visible; will-change: transform; }
 
-    /* 3. Bir adım yer bırak: masa sürgüyle (ya da tutup çekerek) duvara yanaşır */
+    /* 2. Bir adım yer bırak: masa sürgüyle (ya da tutup çekerek) duvara yanaşır */
     .birak { padding-top: clamp(110px, 14vw, 200px); padding-bottom: clamp(100px, 13vw, 190px); }
     .yanyana { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px clamp(28px, 6vw, 96px); align-items: end; }
     .masaKap { position: relative; margin-top: clamp(32px, 4vw, 56px); border-radius: 32px; overflow: hidden; overflow: clip; background: var(--k-yol); }
@@ -253,7 +246,7 @@
     html:not(.betik) .betikle { display: none; }
     .birak .dipnot { margin-top: 18px; }
 
-    /* 4. Tabela dili: üç büyük işaret */
+    /* 3. Tabela dili: üç büyük işaret */
     .dil { padding-bottom: clamp(110px, 14vw, 200px); }
     .tabelalar { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(44px, 6vw, 88px); }
     .tabelalar svg { display: block; width: 100%; height: auto; margin-bottom: 28px; transition: filter .35s ease; }
@@ -262,9 +255,8 @@
     .renkD { display: none; align-items: center; gap: 14px; min-height: 50px; margin-top: 18px; border: 0; background: none; color: inherit; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .betik .renkD { display: inline-flex; }
 
-    /* 5. Yaya geçidi: araştırmanın dört adımı birer beyaz çizgi */
-    .gecit { position: relative; padding: clamp(90px, 11vw, 160px) 0 clamp(80px, 10vw, 140px); background: var(--asfalt); color: #f5f5f7; }
-    .gecit .orta, .gecit .dipnot { color: #c7c7cc; }
+    /* 4. Yaya geçidi: araştırmanın dört adımı birer beyaz çizgi */
+    .gecit { position: relative; padding: clamp(90px, 11vw, 160px) 0 clamp(26px, 3.4vw, 48px); background: var(--asfalt); color: #f5f5f7; }
     .gecit h2 { max-width: 12em; }
     .cizgiler { position: relative; list-style: none; margin-top: clamp(48px, 6vw, 88px); display: grid; gap: clamp(26px, 3.4vw, 48px); }
     .cizgiler li { background: #f5f5f7; color: #1d1d1f; }
@@ -273,9 +265,8 @@
     .cizgiler p { max-width: 30em; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; letter-spacing: -.01em; }
     .gecen { position: absolute; inset: 0; left: auto; right: max(var(--yan), calc((100vw - 1720px) / 2 + var(--yan))); width: clamp(52px, 5.4vw, 78px); pointer-events: none; }
     .gecen svg { position: sticky; top: calc(50vh - 30px); display: block; width: 100%; height: auto; overflow: visible; }
-    .gecit .dipnot { margin-top: clamp(36px, 4vw, 56px); max-width: 44em; font-size: 16px; }
 
-    /* 6. İzmir: ilçe haritası, üstünde gezdirilebilen mercek */
+    /* 5. İzmir: ilçe haritası, üstünde gezdirilebilen mercek */
     .nerede { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; padding-top: clamp(110px, 13vw, 190px); padding-bottom: clamp(100px, 12vw, 180px); }
     .nerede h2 { font-size: clamp(36px, 4.9vw, 74px); white-space: nowrap; }
     .nerede .orta { margin-top: 24px; }
@@ -291,22 +282,6 @@
     .buyutec svg { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--h-ilce); }
     .buyutec::before { --kalin: 2.5px; z-index: 1; }
 
-    /* 7. İki yol: aynı sarı sokak mercekten de dergi kapağından da geçer */
-    .yollar { position: relative; padding-bottom: clamp(110px, 14vw, 200px); }
-    .yollar h2 { max-width: 11em; }
-    .ikili { position: relative; list-style: none; display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px clamp(32px, 7vw, 120px); margin-top: clamp(48px, 6vw, 88px); }
-    .ikili::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: calc(var(--nesne) * .56); height: 14px; background: var(--sari); }
-    .ikili { --nesne: clamp(300px, 37vw, 500px); }
-    .nesne { position: relative; height: var(--nesne); display: flex; align-items: center; }
-    .nesne svg { display: block; height: 100%; width: auto; }
-    .nesne .atlasM { border-radius: 50%; }
-    .camhalka { position: relative; height: 100%; aspect-ratio: 1; border-radius: 50%; box-shadow: var(--mgolge); }
-    .camhalka::before { --kalin: 2.5px; z-index: 1; }
-    .kapak { border-radius: 6px; box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 24px 60px rgba(0,0,0,.35); }
-    .ikili h3 { margin-top: 32px; }
-    .ikili p { margin-top: 10px; max-width: 26em; }
-    .ikili .dipnot { color: var(--ikincil); }
-    .takvim { margin-top: clamp(48px, 5vw, 72px); max-width: 40em; }
 
     /* Kapanış ve alt bilgi */
     .kapanis { position: relative; z-index: 1; background: var(--zemin); }
@@ -345,10 +320,6 @@
       .tabelalar h3 { align-self: end; } .tabelalar p { align-self: start; margin-top: 6px; }
       .cizgiler .ic { grid-template-columns: minmax(0, 1fr) clamp(52px, 5.4vw, 78px); gap: 10px 20px; align-content: center; }
       .cizgiler h3, .cizgiler p { grid-column: 1; }
-      .ikili { grid-template-columns: 1fr; --nesne: clamp(250px, 74vw, 420px); }
-      .ikili::before { display: none; }
-      .ikili li { position: relative; }
-      .ikili li::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: calc(var(--nesne) * .56); height: 12px; background: var(--sari); }
       .kunye { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 560px) {
@@ -364,6 +335,7 @@
       .ayarac, .ayarlar, .anahtar, .masaAyar { border: 1px solid currentColor; }
     }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    html.suzul { scroll-behavior: auto; }   /* tekerlekle süzülürken tarayıcının kendi yumuşatması devreye girmesin */
 
     @media (prefers-reduced-transparency: reduce) {
       .camsat { display: none !important; }
@@ -422,15 +394,6 @@
   </section>
 
     <div class="anlat" id="proje">
-      <section class="giris ic">
-        <h2>Kaldırım yürümek için yapıldı. Bugün orada buluşuyor, konuşuyor, iş yapıyoruz.</h2>
-        <p class="konular">Yaya Payı, İzmir’in kaldırım kültürünü inceleyen iki dönemlik bir bitirme projesi. Dört konuya bakıyor:
-          <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="3.6" r="2" fill="currentColor" stroke="none"/><path d="M10 8.5v5.5h6l2.6 5.5H21M10 10.5h5"/><path d="M7.2 11.8a5.2 5.2 0 1 0 7.3 6.6"/></svg>erişilebilirlik</strong>,
-          <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12v8.5h15V12M3 9.5L5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/></svg>ticari kullanım</strong>,
-          <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 20c0-4 2.6-6 6-6s6 2 6 6M15.5 5.2a3 3 0 0 1 0 5.6M18 14.7c2.2.8 3.5 2.6 3.5 5.3"/></svg>sosyal yaşam</strong> ve
-          <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg>mahalle kimliği</strong>.</p>
-      </section>
-
       <section class="yuruyus" id="yuruyus" aria-label="Yaya payı nedir?">
         <div class="sahne">
           <ol class="adimlar">
@@ -485,13 +448,12 @@
         </ol>
         <div class="gecen" aria-hidden="true"><svg viewBox="-36 -36 72 72"><use href="#yaya" transform="rotate(90)"/></svg></div>
         </div>
-        <div class="ic"><p class="dipnot">Saha çalışmasından henüz sonuç yok. O güne kadar giriş sayfasındaki plan ve atlastaki durum kayıtları hayali örnektir.</p></div>
       </section>
 
       <section class="nerede ic" id="nerede">
         <div>
           <h2>30 ilçe,<br>26.253 sokak.</h2>
-          <p class="orta">Atlas, İzmir’in bütün ilçelerini ve 26.253 sokağını, caddesini, bulvarını içeriyor. Resmî sayının yaklaşık yarısı. Araştırmanın odağında üç yer var: <strong>Alsancak</strong>, <strong>Bostanlı</strong> ve <strong>Bornova</strong>.</p>
+          <p class="orta">Atlas, İzmir’in bütün ilçelerini ve 26.253 sokağını, caddesini, bulvarını içeriyor. Resmî sayının yaklaşık yarısı.</p>
           <ul class="ozellik">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span><strong>Sokağını ara</strong>İlçe, mahalle ya da sokak adıyla bul, yakından bak.</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><span><strong>Bulunduğun sokağı göster</strong>Konumun yalnızca düğmeye basınca sorulur, kaydedilmez.</span></li>
@@ -505,14 +467,6 @@
         </div></div>
       </section>
 
-      <section class="yollar ic" id="ciktilar">
-        <h2>İki farklı yoldan aynı sokak.</h2>
-        <ul class="ikili">
-          <li><div class="nesne"><div class="camhalka"><svg class="atlasM" viewBox="0 0 400 400" aria-hidden="true"><rect width="400" height="400" fill="var(--p-zemin)"/><rect x="-40" y="-40" width="150" height="130" fill="var(--p-blok)"/><rect x="134" y="-60" width="120" height="150" fill="var(--p-blok2)"/><rect x="278" y="-30" width="160" height="120" fill="var(--p-blok)"/><rect x="-30" y="114" width="80" height="78" fill="var(--p-blok)"/><rect x="74" y="114" width="120" height="78" fill="var(--p-blok2)"/><rect x="218" y="114" width="90" height="78" fill="var(--p-blok)"/><rect x="332" y="114" width="110" height="78" fill="var(--p-blok)"/><rect x="-50" y="256" width="130" height="86" fill="var(--p-blok2)"/><rect x="104" y="256" width="90" height="86" fill="var(--p-blok)"/><rect x="218" y="256" width="120" height="86" fill="var(--p-blok)"/><rect x="362" y="256" width="90" height="86" fill="var(--p-blok2)"/><rect x="-20" y="366" width="160" height="80" fill="var(--p-blok)"/><rect x="164" y="366" width="130" height="80" fill="var(--p-blok)"/><rect x="318" y="366" width="120" height="80" fill="var(--p-blok2)"/><path d="M-10 224H410" stroke="#1d1d1f" stroke-width="36"/><path d="M-10 224H410" stroke="#F2C230" stroke-width="28"/><g transform="translate(96 178) scale(1.7)"><use href="#is0" x="-12" y="-12" width="24" height="24"/></g><g transform="translate(206 178) scale(1.7)"><use href="#is1" x="-12" y="-12" width="24" height="24"/></g><g transform="translate(316 178) scale(1.7)"><use href="#is2" x="-12" y="-12" width="24" height="24"/></g></svg></div></div><h3>Yaya Payı</h3><p class="orta">Dijital kaldırım atlası. Sokakların fotoğrafını, gözlemini ve erişilebilirlik durumunu haritada bir araya getirecek.</p></li>
-          <li><div class="nesne"><svg class="kapak" viewBox="0 0 360 480" role="img" aria-label="Bir Adım Yer dergisi için örnek kapak: kaldırım taşları arasında bir taşlık boşluk. Alt yazı: Sokağına yakından bak."><rect width="360" height="480" fill="#FAF7F2"/><g font-family="&quot;DM Serif Display&quot;, Georgia, serif" fill="#2B2B2B"><text x="24" y="94" font-size="78" letter-spacing="-1.5">Bir Adım</text><text x="24" y="166" font-size="78" letter-spacing="-1.5">Yer</text></g><rect x="-84" y="197" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="8" y="197" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="100" y="197" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="192" y="197" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="284" y="197" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="-40" y="247" width="86" height="44" rx="3" fill="#C8553D"/><rect x="52" y="247" width="86" height="44" rx="3" fill="#C8553D"/><rect x="236" y="247" width="86" height="44" rx="3" fill="#C8553D"/><rect x="328" y="247" width="86" height="44" rx="3" fill="#C8553D"/><rect x="-84" y="297" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="8" y="297" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="100" y="297" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="192" y="297" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="284" y="297" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="-40" y="347" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="52" y="347" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="144" y="347" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="236" y="347" width="86" height="44" rx="3" fill="#1F4E5F"/><rect x="328" y="347" width="86" height="44" rx="3" fill="#1F4E5F"/><text x="24" y="440" font-size="19" font-weight="600" fill="#2B2B2B" font-family="Montserrat, sans-serif">Sokağına yakından bak.</text></svg></div><h3>Bir Adım Yer</h3><p class="orta">Kaldırım kültürünü fotoğraflarla ve sokaktan hikâyelerle anlatacak dijital dergi.</p><p class="dipnot">Kapak bir taslak örneğidir.</p></li>
-        </ul>
-        <p class="orta takvim"><strong>Güz döneminde</strong> araştırma, iletişim planı ve görsel dil hazırlandı. <strong>Bahar döneminde</strong> sitenin ve derginin üretimi planlanıyor.</p>
-      </section>
     </div>
   </main>
 
@@ -911,7 +865,7 @@ void main(){
     })();
   </script>
   <script>
-    /* Proje anlatımı: yürüyüş şeridi, masa denemesi, renksiz tabelalar, haritadaki mercek, üst çubuk */
+    /* Proje anlatımı: yürüyüş şeridi, masa denemesi, renksiz tabelalar, haritadaki mercek, üst çubuk, yumuşak kaydırma */
     (function () {
       var bul = function (id) { return document.getElementById(id); };
       var kok = document.documentElement, f = function (n) { return Math.round(n * 10) / 10; };
@@ -968,7 +922,7 @@ void main(){
       window.addEventListener('resize', olc); window.addEventListener('load', olc);
       if (azaltMq.addEventListener) azaltMq.addEventListener('change', olc);
       if (document.fonts) document.fonts.ready.then(olc);
-      if (window.ResizeObserver) new ResizeObserver(olc).observe(document.querySelector('.giris'));
+      if (window.ResizeObserver) new ResizeObserver(olc).observe(yur);
       olc();
 
       /* 3) Bir adım yer bırak: masa yukarı çekildikçe geçiş açılır; kim sığıyorsa o geçer */
@@ -1049,6 +1003,32 @@ void main(){
         var r = izmir.getBoundingClientRect(); camGit((e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.width * 1000);
       });
       izmir.addEventListener('pointerleave', function () { camGit(EV[0], EV[1]); });
+
+      /* 6) Yumuşak kaydırma: fare tekerleği ve dokunmatik yüzey sayfayı adım adım değil, süzülerek kaydırır.
+         Dokunmatik ekran, klavye, kaydırma çubuğu ve bağlantılar tarayıcıya kalır. Azaltılmış harekette kapalıdır */
+      var hedefY = 0, simdiY = 0, yazilan = 0, kayRaf = 0, kayZaman = 0;
+      function suzBitir() { cancelAnimationFrame(kayRaf); kayRaf = 0; kok.classList.remove('suzul'); }
+      function suzKare(t) {
+        var dt = kayZaman ? sinirla(0, (t - kayZaman) / 1000, .05) : 1 / 60; kayZaman = t;
+        simdiY += (hedefY - simdiY) * (1 - Math.exp(-7 * dt));
+        if (Math.abs(hedefY - simdiY) < .5) simdiY = hedefY;
+        yazilan = simdiY; window.scrollTo(0, simdiY);
+        if (simdiY === hedefY) suzBitir(); else kayRaf = requestAnimationFrame(suzKare);
+      }
+      window.addEventListener('wheel', function (e) {
+        if (azaltMq.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   /* yakınlaştırma ve yana kaydırma tarayıcıda */
+        for (var el = e.target; el && el.nodeType === 1 && el !== document.body; el = el.parentElement) {   /* içi kayan bir kutunun üstündeyse ona dokunma */
+          if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+        }
+        var d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? kok.clientHeight : 1);
+        if (!kayRaf) { simdiY = yazilan = hedefY = window.scrollY; kayZaman = 0; kok.classList.add('suzul'); kayRaf = requestAnimationFrame(suzKare); }
+        else if (d * (hedefY - simdiY) < 0) hedefY = simdiY;   /* yön değişince kalan süzülme beklenmez, sayfa hemen döner */
+        hedefY = sinirla(0, hedefY + d, kok.scrollHeight - kok.clientHeight);
+        e.preventDefault();
+      }, { passive: false });
+      window.addEventListener('scroll', function () { if (kayRaf && Math.abs(window.scrollY - yazilan) > 3) suzBitir(); }, { passive: true });   /* başka yoldan kaydırıldıysa süzülme durur */
+      window.addEventListener('keydown', function (e) { if (kayRaf && /^( |Page|Arrow|Home|End)/.test(e.key)) suzBitir(); });   /* klavyeyle kaydırma tarayıcının yumuşatmasıyla sürer */
+      document.addEventListener('click', function (e) { if (kayRaf && e.target.closest && e.target.closest('a[href^="#"]')) suzBitir(); }, true);
     })();
   </script>
 </body>

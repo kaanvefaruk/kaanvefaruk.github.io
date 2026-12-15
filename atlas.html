@@ -70,6 +70,10 @@ body.uydu .leaflet-overlay-pane path{stroke-opacity:.85}
 /* Aranan sokak: sarı çizgi, koyu kenar. Çizgisi bilinmeyen sokakta kesikli daire */
 #map .leaflet-overlay-pane path.ilc{cursor:pointer;transition:fill-opacity .15s ease}
 #map .leaflet-overlay-pane path.ilc.on{fill-opacity:.16}
+/* İlçe sınırı: boyama çizgisiz, çizgi yalnızca karada. Yakında boyama kalkar: bizim kıyımız haritanınkiyle birebir örtüşmez */
+#map .leaflet-overlay-pane path.sd{stroke:none}
+#map .leaflet-overlay-pane path.sk{fill:none}
+#map.yakin .leaflet-overlay-pane path.ilc,#map.yakin .leaflet-overlay-pane path.ilc.on{fill-opacity:0}
 #map .leaflet-overlay-pane path.yolk{stroke:#1d1d1f;stroke-opacity:.9;fill:none}
 #map .leaflet-overlay-pane path.yolc{stroke:var(--sari);stroke-opacity:1;fill:none}
 /* Uzun sokağın parçaları: puansız gri, zor turuncu, orta sarı, rahat yeşil. Seçili parça sarı kenarlı ve kalın */
@@ -544,9 +548,14 @@ let bolge=null,mahalle=null,alan=null,secili=null,fSt=null,fTema=null,sokak=null
 const sönük=k=>(fSt&&k.st!==fSt)||(fTema&&k.tema!==fTema);
 
 // Haritadaki öğeler: ilçe sınırları ve numaraları; örnek alan açıksa dairesi ve 6 kesimi
-let SINIRLAR=null,SINIR_LL=null; // aynı sınırlar: hesap için dizi, çizim için hazır Leaflet noktaları
+let SINIRLAR=null,SINIR_LL=null,SINIR_KARA=null; // aynı sınırlar: hesap için dizi, boyama için hazır Leaflet noktaları, çizgi için yalnızca kara parçaları
 const coz=t=>{const o=[];let i=0,a=0,b=0;const al=()=>{let v=0,k=0,c;do{c=t.charCodeAt(i++)-63;v|=(c&31)<<k;k+=5}while(c>=32);return v&1?~(v>>1):v>>1};while(i<t.length){a+=al();b+=al();o.push([a/1e5,b/1e5])}return o};
-const sinirIstek=fetch('veri/sinir.json').then(y=>{if(!y.ok)throw 0;return y.json()}).then(v=>{SINIRLAR=v.map(x=>x.split(' ').map(coz));SINIR_LL=SINIRLAR.map(g=>g.map(h=>[h.map(p=>L.latLng(p))]));draw()}).catch(()=>{}); // sınır gelmezse adlar ve liste yine çalışır
+// Kıyıda çizgi çizilmez: açık kıyı verisi haritanın kıyısıyla 20-40 m ayrışır, kıyıyı arkadaki harita gösterir.
+// veri/sinir.json bir ilçe için "halka halka…;aralık aralık…": aralıklar halkanın kıyı kenarları (k. kenar k. noktadan bir sonrakine)
+const karaParca=(g,K)=>{const o=[];g.forEach((h,r)=>{const n=h.length,f=new Uint8Array(n);(K[r]||'').split(',').forEach(q=>{if(!q)return;const[a,b]=q.split('-').map(Number);for(let j=a;j<b;j++)f[j]=1});
+ const s=f.indexOf(1);if(s<0){o.push([...h,h[0]].map(p=>L.latLng(p)));return}
+ let c=null;for(let t=1;t<=n;t++){const j=(s+t)%n;if(f[j]){c=null;continue}if(!c)o.push(c=[L.latLng(h[j])]);c.push(L.latLng(h[(j+1)%n]))}});return o};
+const sinirIstek=fetch('veri/sinir.json').then(y=>{if(!y.ok)throw 0;return y.json()}).then(v=>{const P=v.map(x=>x.split(';'));SINIRLAR=P.map(x=>x[0].split(' ').map(coz));SINIR_LL=SINIRLAR.map(g=>g.map(h=>[h.map(p=>L.latLng(p))]));SINIR_KARA=SINIRLAR.map((g,i)=>karaParca(g,(P[i][1]||'').split(' ')));draw()}).catch(()=>{}); // sınır gelmezse adlar ve liste yine çalışır
 let nolar=[],yollar={},vurgulu=null;const noDurum={}; // numaranın cam durumu yeniden çizimde korunur
 // Bir bölgenin numarası, sınırı ve listedeki satırı birlikte yanar: numaradan ada, addan numaraya
 const vurgu=ad=>{if(ad===vurgulu)return;vurgulu=ad;
@@ -556,9 +565,13 @@ const vurgu=ad=>{if(ad===vurgulu)return;vurgulu=ad;
  camCiz(320)};
 const draw=()=>{katman.clearLayers();nolar=[];yollar={};vurgulu=null;sutYenile();if(sokak)return;
  const yol=yollar;
+ let secCizgi=null;
  if(SINIRLAR)BOLGE.forEach((b,i)=>{const act=bolge===b.ad;if(alan&&!act)return;
-  const p=yol[b.ad]=L.polygon(SINIR_LL[i],{smoothFactor:.5,className:act?'':'ilc',opacity:act?.95:.5,weight:act?2.5:1.2,fillOpacity:act?0:.04,interactive:!act}).addTo(katman);
+  const p=yol[b.ad]=L.polygon(SINIR_LL[i],{smoothFactor:.5,className:act?'sd':'sd ilc',stroke:false,fillOpacity:act?0:.04,interactive:!act}).addTo(katman);   // boyama ve tıklama alanı, çizgisiz
+  const k=SINIR_KARA[i].length&&L.polyline(SINIR_KARA[i],{smoothFactor:.5,className:'sk',opacity:act?.95:.5,weight:act?2.5:1.2,interactive:false}).addTo(katman);   // yalnızca kara sınırları
+  if(act&&k)secCizgi=k;
   if(!act)p.on('click',()=>secBolge(b.ad)).on('mouseover mouseout',e=>vurgu(e.type==='mouseover'?b.ad:null))});
+ if(secCizgi){secCizgi.bringToFront();secCizgi=null}   // seçili ilçenin çizgisi komşularının altında kalmasın
  if(alan){const a=bul(alan);
   L.circle([a.lat,a.lng],{radius:YAR,opacity:.55,weight:2,fillOpacity:.04,interactive:false}).addTo(katman);
   K.filter(k=>k.b===alan).forEach(k=>{
@@ -763,6 +776,7 @@ panel.addEventListener('keydown',e=>{const alan=document.getElementById('araInp'
 // Kendi SVG'sinde durur ve uçuşun her karesinde yeniden çizilir: yoksa çizgi haritayla birlikte yüzlerce kat kalınlaşıp ekranı kaplar
 const yolCizer=L.svg({padding:.3}),yolKatman=L.layerGroup().addTo(map),yolBellek={};
 map.on('zoom',()=>{if(yolCizer._map&&!map._animatingZoom)yolCizer._reset()});
+const yakinlik=()=>map.getContainer().classList.toggle('yakin',map.getZoom()>=13);map.on('zoomend',yakinlik);yakinlik();
 let yakin=null; // konumla açıldıysa {p, acc, l: en yakın 5 sokak}
 const yolGetir=i=>yolBellek[i]||(yolBellek[i]=fetch(`veri/yol/${sade(SV.ilce[i])}.json`).then(y=>{if(!y.ok)throw 0;return y.json()}).catch(h=>{delete yolBellek[i];throw h}));
 const yakinlas=(sinir,orta,tam)=>{const b=bosluk(),d=innerWidth<861?44:0,pay=L.point(b.sol+b.sag+d+90,b.ust+b.alt+90);
@@ -1042,7 +1056,7 @@ function arkaplan(){            /* sayfadaki harita öğeleri, bir kez okunur */
  document.querySelectorAll('#map .leaflet-tile-pane>.leaflet-layer').forEach(k=>{const s=['gri-Base','sonuk'].find(x=>k.classList.contains(x));
   [...k.children].sort((a,b)=>a.style.zIndex-b.style.zIndex).forEach(c=>c.querySelectorAll('.leaflet-tile-loaded').forEach(i=>{if(i.naturalWidth)l.push({r:i.getBoundingClientRect(),a:i.style.opacity===''?1:+i.style.opacity,ciz:(x,r)=>x.drawImage(karo(i,s,tema),r.x,r.y,r.width,r.height)})}))});
  document.querySelectorAll('#map .leaflet-overlay-pane path').forEach(y=>{const s=getComputedStyle(y);if(s.strokeOpacity==='0')return;const g=y.ownerSVGElement,q=g.getBoundingClientRect(),v=g.viewBox.baseVal,d=y.getAttribute('d');if(!d||!v.width)return;
-   l.push({r:y.getBoundingClientRect(),a:1,ciz:x=>{const a=x.globalAlpha,o=q.width/v.width;let b=yolSekil.get(y);if(!b||b.d!==d)yolSekil.set(y,b={d,p:new Path2D(d)});const p=b.p;x.save();x.translate(q.x-v.x*o,q.y-v.y*o);x.scale(o,o);if(s.fill!=='none'){x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill(p)}x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.lineCap=x.lineJoin='round';if(s.strokeDasharray!=='none')x.setLineDash(s.strokeDasharray.split(',').map(parseFloat));x.stroke(p);x.restore()}})});
+   l.push({r:y.getBoundingClientRect(),a:1,ciz:x=>{const a=x.globalAlpha,o=q.width/v.width;let b=yolSekil.get(y);if(!b||b.d!==d)yolSekil.set(y,b={d,p:new Path2D(d)});const p=b.p;x.save();x.translate(q.x-v.x*o,q.y-v.y*o);x.scale(o,o);if(s.fill!=='none'){x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill(p)}if(s.stroke!=='none'){x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.lineCap=x.lineJoin='round';if(s.strokeDasharray!=='none')x.setLineDash(s.strokeDasharray.split(',').map(parseFloat));x.stroke(p)}x.restore()}})});
  const ink=acik=>acik?'#1d1d1f':'#f5f5f7',A=tema==='acik';
  nolar.forEach(n=>l.push({no:true,r:n.el.getBoundingClientRect(),a:1,ciz:(x,r)=>{const u=n.d.v>.5;x.beginPath();x.arc(r.x+r.width/2,r.y+r.height/2,r.width/2,0,7);x.fillStyle=u?'#F2C230':A?'rgba(255,255,255,.6)':'rgba(40,41,45,.6)';x.fill();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.stroke();
    x.fillStyle=u?'#1d1d1f':ink(A);x.font='700 13px Montserrat,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n.no,r.x+r.width/2,r.y+r.height/2+.5)}}));
