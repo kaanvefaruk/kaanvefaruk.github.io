@@ -571,11 +571,11 @@ const ucakKalk=(m,z,o)=>{ucus=true;map.eachLayer(k=>{const q=Math.round(z);if(!(
   const s=Object.create(k),n=s._tileZoom=k._clampZoom(q),c=map.project(m,n),b=map.getSize().divideBy(2*map.getZoomScale(z,n)),t=k.getTileSize().x;
   for(let y=Math.floor((c.y-b.y)/t);y<=(c.y+b.y)/t;y++)for(let x=Math.floor((c.x-b.x)/t);x<=(c.x+b.x)/t;x++){const u=s.getTileUrl({x,y,z:n});k.onden?k.onden(u):onden(u)}});
  map.flyTo(m,z,o)};
-// Tek görünüm uydu (kullanıcının seçimi, 17 Aralık 2026). Sokak ve sınır çizgileri bizim verimiz: OpenStreetMap ve İzmir BB atfı lisans gereği kalmalı
+// Tek görünüm uydu (kullanıcının seçimi, 17 Aralık 2026). Sokak ve sınır çizgileri bizim verimiz: OpenStreetMap, İzmir BB açık verisi ve Kent Rehberi; atıf kalmalı
 L.layerGroup([
  new UyduKaro('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]).addTo(map);
-map.attributionControl.addAttribution('Sokak ve sınır: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar, İzmir BB');
+map.attributionControl.addAttribution('Sokak ve sınır: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar, İzmir BB Açık Veri ve Kent Rehberi');
 // Açılışta 30 numaranın hepsi görünür
 const SINIR=L.latLngBounds(BOLGE.map(b=>[b.lat,b.lng])),PAY={pay:innerWidth<861?15:18,tam:true};
 // Harita tüm sayfanın arkasında; görünen alan ise .mapwrap kadar. Odaklama bu alana göre yapılır.
@@ -944,7 +944,7 @@ const sokakPanel=s=>ekran(`<button class="geri" id="geriS" type="button">${SOL}$
  <div class="profil" id="profil"></div>
  <p class="ik" id="ymsg" role="status" hidden></p>
  <div class="bol" id="parcalar" hidden></div>
- ${s.yk?'<p class="ik">Konum yaklaşık: bu sokağın çizgisi açık haritada yok, yeri adres kayıtlarından bulundu.</p>':''}
+ ${s.yk?'<p class="ik">Konum yaklaşık: bu sokağın çizgisi açık haritada ve Kent Rehberi’nde bulunamadı, yeri adres kayıtlarından bulundu.</p>':''}
  <p class="ik">Değerlendirmelerin yalnızca bu tarayıcıda saklanır; başkaları göremez.</p>${yakinHtml(s)}`);
 const sokakAc=s=>{sokak=s;alan=secili=null;fSt=fTema=null;parcalar=parcaNo=null;tumParca=false;deger=null;draw();yolKatman.clearLayers();sokakPanel(s);
  yolGetir(s.i).then(y=>{if(sokak!==s)return;parcalar=parcala(s,y);
