@@ -19,7 +19,7 @@ try{if(localStorage.getItem('yp-tema')==='acik')document.documentElement.classLi
 <style>
 /* VOICE: sade, sokak tabelası gibi net; bir ürün maketi
    IDEA: harita sayfanın kendisi; arayüz onun üstünde duran tek bir cam yan panel
-   PICTURE: gerçek İzmir haritası (koyu ya da sönük açık harita / uydu), 30 ilçe birer bölge; bölgeden mahalleye, mahalleden sokağa inilir
+   PICTURE: gerçek İzmir haritası (uydu fotoğrafı), 30 ilçe birer bölge; bölgeden mahalleye, mahalleden sokağa inilir
    COLOUR and TYPE: nötr koyu gri ve beyaz; Ayarlar'dan açık moda geçilir. Sarı = ana düğme; yeşil / sarı / turuncu = kaldırım durumu. Tek aile: Montserrat
    TYPE SCALE: 28/700 başlık, 17/600 alt başlık, 15/500 metin, 13/500 ikincil, 11/600 etiket
    LAYOUT: geniş ekranda solda yüzen panel, sağda numaralı bölge sütunu, yanında harita denetimleri; telefonda panel alttan haritanın üstüne kayan sayfa */
@@ -58,11 +58,6 @@ button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-c
 .mapwrap{pointer-events:none}
 .mapwrap>*{pointer-events:auto}
 #map{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;background:var(--zemin);font-family:var(--font)}
-/* Koyu gri harita biraz daha koyulaşır; etiketler ayrı katmanda, parlak kalır */
-html:not(.acik) #map .gri-Base .leaflet-tile{filter:brightness(.72)}
-/* Ayrıntılı haritanın koyu sürümü yok: renkleri ters çevrilir */
-#map .sonuk .leaflet-tile{filter:invert(1) hue-rotate(180deg) saturate(.3) contrast(.8) brightness(.86)}
-.acik #map .sonuk .leaflet-tile{filter:saturate(.3) contrast(.88) brightness(1.1)}
 /* Uyduda zemin koyu: karo aralarından açık çizgi sızmaz */
 body.uydu #map{background:#14231d}
 #map .leaflet-overlay-pane path{stroke:var(--cizgi);fill:var(--cizgi)}
@@ -92,7 +87,6 @@ body.uydu .leaflet-overlay-pane path{stroke-opacity:.85}
 .pb.iyi{background:var(--yesil)}
 .pb.sec,.pb.on{box-shadow:0 0 0 2px #1d1d1f,0 0 0 5px var(--sari),0 2px 10px rgba(0,0,0,.5)}
 #map .leaflet-overlay-pane path.yoly{stroke:var(--sari);stroke-opacity:1;fill:var(--sari)}
-html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 #map .leaflet-bottom{bottom:var(--alt,0px)}
 #map .leaflet-right{right:var(--sag,0px)}
 #map .leaflet-control-attribution{margin:0 10px 8px;padding:1px 7px;border-radius:7px;background:var(--kunye);color:var(--kunyeyazi);font-size:10.5px;line-height:1.5}
@@ -122,8 +116,8 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .mk.dim{opacity:.3}
 
 /* Cam: yalnızca haritanın üstünde yüzen panel ve denetimlerde */
-.yan,.sut,.kat,.zoom,.ust,.ayarac,.ayarlar{background:var(--cam);text-shadow:0 0 3px var(--isilti),0 0 9px var(--isilti);-webkit-backdrop-filter:blur(var(--bulanik)) var(--renkler);backdrop-filter:blur(var(--bulanik)) var(--renkler);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 10px 34px rgba(0,0,0,.14)}
-.yan::before,.sut::before,.kat::before,.zoom::before,.ust::before,.ayarac::before,.ayarlar::before{content:"";opacity:var(--parlak);position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(160deg,#fff,rgba(255,255,255,.3) 30%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.yan,.sut,.zoom,.ust,.ayarac,.ayarlar{background:var(--cam);text-shadow:0 0 3px var(--isilti),0 0 9px var(--isilti);-webkit-backdrop-filter:blur(var(--bulanik)) var(--renkler);backdrop-filter:blur(var(--bulanik)) var(--renkler);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 10px 34px rgba(0,0,0,.14)}
+.yan::before,.sut::before,.zoom::before,.ust::before,.ayarac::before,.ayarlar::before{content:"";opacity:var(--parlak);position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(160deg,#fff,rgba(255,255,255,.3) 30%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 /* WebGL cam çalışıyorsa camı o çizer; CSS camı kapanır */
 #cam{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:500;pointer-events:none}
@@ -131,8 +125,8 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 #camYan{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
 .gl.gl{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 14px 44px rgba(0,0,0,.3)}
 .gl.gl::before{content:none}
-#ayarac,.kat,.zoom{transition:transform .38s cubic-bezier(.3,1.7,.5,1)}
-#ayarac:active,.kat:active{transform:scale(1.06)}
+#ayarac,.zoom{transition:transform .38s cubic-bezier(.3,1.7,.5,1)}
+#ayarac:active{transform:scale(1.06)}
 .zoom:active{transform:scale(1.05)}
 .ayarlar:not([hidden]){animation:camac .42s cubic-bezier(.25,1.35,.45,1) both;transform-origin:calc(100% - 70px) -30px}
 @keyframes camac{from{transform:scale(.45);opacity:0}}
@@ -145,9 +139,6 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .acik .lk-koyu,html:not(.acik) .lk-acik{display:none}
 .ust .beta{font-size:11px;line-height:1;padding:5px 8px;border-radius:999px;background:var(--dolgu);color:var(--ikincil)}
 
-.kat{position:absolute;z-index:1000;display:flex;padding:3px;border-radius:999px}
-.kat button{min-height:38px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600}
-.kat button[aria-pressed=true]{background:var(--ink);color:var(--ters);text-shadow:none}
 /* Ayarlar: düğme ve açılan küçük cam pencere (açık mod anahtarı, cam yoğunluğu) */
 .ayarac{position:absolute;z-index:1000;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 17px 0 14px;border-radius:999px;font-size:13px;font-weight:600}
 .ayarac svg{width:19px;height:19px;flex:none}
@@ -173,7 +164,7 @@ html:not(.acik) body:not(.uydu) .mk .sec{fill:#f5f5f7;stroke:#f5f5f7}
 .zb+.zb{box-shadow:inset 0 .5px 0 var(--ayrac)}
 .zb:hover{background:var(--dolgu)}
 .zb svg{width:18px;height:18px}
-.kat button:focus-visible,.zb:focus-visible{outline-offset:-3px}
+.zb:focus-visible{outline-offset:-3px}
 .zb:focus-visible{border-radius:20px}
 
 /* Panel */
@@ -353,8 +344,7 @@ body{height:100vh;overflow:hidden}
 /* Başlık panelin içinde durur; kendi camı yok */
 .ust{z-index:1101;left:calc(var(--bosluk) + 20px);top:calc(var(--bosluk) + 20px);width:calc(var(--yan) - 40px);justify-content:space-between;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .ust::before{content:none}
-.kat{right:16px;top:16px}
-.ayarac{right:174px;top:16px}
+.ayarac{right:16px;top:16px}
 .ayarlar{right:72px;top:72px}
 .zoom{right:16px;top:72px}}
 @media(min-width:861px) and (max-width:1040px){:root{--yan:340px}}
@@ -374,9 +364,7 @@ body{height:100vh;overflow:hidden}
 .mapwrap{position:relative;height:60vh;height:60svh;min-height:380px}
 .ust{z-index:1000;left:10px;top:10px;height:44px;padding:0 12px;border-radius:999px}
 .ust img{width:32px;height:32px}
-.kat{position:fixed;right:10px;top:10px}
-.kat button{padding:0 13px}
-.zoom{position:fixed;right:10px;top:64px}
+.zoom{position:fixed;right:10px;top:10px}
 .ayarac{position:fixed;left:10px;top:64px;width:44px;padding:0;font-size:0;gap:0}
 .ayarlar:not([hidden]){transform-origin:22px -30px}
 .ayarlar{position:fixed;left:10px;top:118px;width:min(272px,calc(100vw - 74px))}
@@ -399,12 +387,12 @@ body{height:100vh;overflow:hidden}
 dialog.yaz{margin:auto auto 0;width:100%;max-width:none;max-height:92dvh;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-width:400px){.puan>.durumlar{margin:4px 10px 0}.durumlar .sat{gap:4px;padding:0 2px;font-size:13px}.durumlar .sat .sekil{width:18px;height:18px}}
 @media(max-width:400px){.ust .beta{display:none}}
-@media(prefers-reduced-transparency:reduce){.camsat{display:none}body{--cam:#1c1c1e;--grup:#2c2c2e}.acik body{--cam:#f5f5f7;--grup:#fff}.yan,.sut,.kat,.zoom,.ust,.ayarac,.ayarlar{background:var(--cam);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.camsat{display:none}body{--cam:#1c1c1e;--grup:#2c2c2e}.acik body{--cam:#f5f5f7;--grup:#fff}.yan,.sut,.zoom,.ust,.ayarac,.ayarlar{background:var(--cam);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-contrast:more){body{--cam:rgba(22,24,26,.94);--grup:#2c2c2e;--ikincil:#f0f0f3;--ayrac:rgba(255,255,255,.7)}.acik body{--cam:rgba(255,255,255,.94);--grup:#fff;--ikincil:#2c2c2e;--ayrac:rgba(60,60,67,.7)}}
-@media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated,.mk svg,.no,.sat,.btn,.cip,.lk,.sw,.sw::after,#ayarac,.kat,.zoom{transition:none!important}#ayarac:active,.kat:active,.zoom:active{transform:none}.panel>*,.ayarlar:not([hidden]){animation:none}}
+@media(prefers-reduced-motion:reduce){.leaflet-zoom-anim .leaflet-zoom-animated,.mk svg,.no,.sat,.btn,.cip,.lk,.sw,.sw::after,#ayarac,.zoom{transition:none!important}#ayarac:active,.zoom:active{transform:none}.panel>*,.ayarlar:not([hidden]){animation:none}}
 </style>
 </head>
-<body>
+<body class="uydu">
 <header class="ust">
   <a href="index.html"><img class="lk-koyu" src="logo/isaret-koyu.svg" width="38" height="38" alt="Yaya Payı ana sayfası"><img class="lk-acik" src="logo/isaret-acik.svg" width="38" height="38" alt="Yaya Payı ana sayfası"></a>
   <h1 class="gizli">Yaya Payı Atlası (Beta)</h1>
@@ -413,10 +401,6 @@ dialog.yaz{margin:auto auto 0;width:100%;max-width:none;max-height:92dvh;border-
 <div class="mapwrap" id="wrap">
   <div id="map" role="region" aria-label="İzmir haritası: 30 ilçe, her biri bir bölge"></div>
   <canvas id="cam" aria-hidden="true"></canvas>
-  <div class="kat" id="kat" role="group" aria-label="Harita katmanı">
-    <button type="button" data-k="harita" aria-pressed="true">Harita</button>
-    <button type="button" data-k="uydu" aria-pressed="false">Uydu</button>
-  </div>
   <button class="ayarac" type="button" id="ayarac" aria-expanded="false" aria-controls="ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8H12M18.5 8H20.5M3.5 16H5.5M12 16H20.5"/><circle cx="15.2" cy="8" r="3"/><circle cx="8.8" cy="16" r="3"/></svg>Ayarlar</button>
   <div class="ayarlar" id="ayarlar" role="group" aria-label="Ayarlar" hidden>
     <button class="ayr" type="button" role="switch" id="temaD" aria-checked="false"><span>Açık mod</span><span class="sw" aria-hidden="true"></span></button>
@@ -563,14 +547,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map=L.map('map',{zoomControl:false,zoomAnimation:!reduce,fadeAnimation:!reduce,markerZoomAnimation:!reduce,minZoom:8,maxZoom:19});
 // Retina ekranda bir üst seviyeden karo istenir (net görüntü). Karolar 19'a kadar var, o yüzden retina'da 18'den sonra büyütülür, harita boşalmaz.
 const KT={crossOrigin:true,keepBuffer:4,updateWhenIdle:false,updateWhenZooming:false,maxZoom:20,maxNativeZoom:window.devicePixelRatio>1?18:19,detectRetina:true};
-// Uzaktan sade gri harita, sokak düzeyinde ayrıntılı harita: işaretler her ölçekte öne çıkar
-const KAYNAK='Harita: Esri, HERE, Garmin, OpenStreetMap katkıda bulunanlar',GRI=13;
 const acikMi=()=>document.documentElement.classList.contains('acik');
-const griUrl=ad=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${acikMi()?'Light':'Dark'}_Gray_${ad}/MapServer/tile/{z}/{y}/{x}`;
-const gri=ad=>L.tileLayer(griUrl(ad),{className:'gri-'+ad,...KT,maxZoom:GRI+(devicePixelRatio>1?1:0),maxNativeZoom:15,attribution:KAYNAK});
-const griler={Base:gri('Base'),Reference:gri('Reference')};
-const harita=L.layerGroup([...Object.values(griler),
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{...KT,className:'sonuk',minZoom:GRI+1,attribution:KAYNAK})]);
 // Kırsalda en yakın kademenin uydu fotoğrafı yoktur; sunucu yerine "Map data not yet available" resmi yollar.
 // Önce hangi karolar var diye sorulur (8×8 karo tek istek), olmayanın yerine üst kademenin fotoğrafından ilgili parça büyütülüp konur
 const resimler=new Map(),varlik=new Map();
@@ -594,10 +571,11 @@ const ucakKalk=(m,z,o)=>{ucus=true;map.eachLayer(k=>{const q=Math.round(z);if(!(
   const s=Object.create(k),n=s._tileZoom=k._clampZoom(q),c=map.project(m,n),b=map.getSize().divideBy(2*map.getZoomScale(z,n)),t=k.getTileSize().x;
   for(let y=Math.floor((c.y-b.y)/t);y<=(c.y+b.y)/t;y++)for(let x=Math.floor((c.x-b.x)/t);x<=(c.x+b.x)/t;x++){const u=s.getTileUrl({x,y,z:n});k.onden?k.onden(u):onden(u)}});
  map.flyTo(m,z,o)};
-const uydu=L.layerGroup([
+// Tek görünüm uydu (kullanıcının seçimi, 17 Aralık 2026). Sokak ve sınır çizgileri bizim verimiz: OpenStreetMap ve İzmir BB atfı lisans gereği kalmalı
+L.layerGroup([
  new UyduKaro('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}),
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]);
-harita.addTo(map);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...KT,attribution:'Etiketler: Esri'})]).addTo(map);
+map.attributionControl.addAttribution('Sokak ve sınır: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar, İzmir BB');
 // Açılışta 30 numaranın hepsi görünür
 const SINIR=L.latLngBounds(BOLGE.map(b=>[b.lat,b.lng])),PAY={pay:innerWidth<861?15:18,tam:true};
 // Harita tüm sayfanın arkasında; görünen alan ise .mapwrap kadar. Odaklama bu alana göre yapılır.
@@ -615,12 +593,6 @@ new ResizeObserver(kenarYaz).observe(wrap);map.on('resize',kenarYaz);
 map.setMaxBounds([[36.2,23],[41,31.6]]); // İzmir çevresi; yan panel haritanın üstünde durduğu için geniş
 
 const katman=L.layerGroup().addTo(map),konKatman=L.layerGroup().addTo(map);
-
-const kat=document.getElementById('kat');
-kat.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- document.body.classList.toggle('uydu',b.dataset.k==='uydu');requestAnimationFrame(camUygula);
- if(b.dataset.k==='uydu'){map.removeLayer(harita);uydu.addTo(map)}else{map.removeLayer(uydu);harita.addTo(map)}
- kat.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
 // Durum
 // bolge: ilçe adı, mahalle: SV.mah sırası, alan: örnek alan, secili: örnek kesim, sokak: gerçek sokak
@@ -1181,25 +1153,17 @@ function camGl(tuval){const gl=tuval.getContext('webgl2',{premultipliedAlpha:tru
 /* Camların arkası: harita karoları, bölge daireleri ve işaretler her camın kendi küçük tuvaline çizilir, oradan kırılır */
 const camTuval=document.getElementById('cam');
 const camAcik=!matchMedia('(prefers-reduced-transparency: reduce),(prefers-contrast: more)').matches&&camGl(camTuval);
-const CAMLAR=[['.yan',50,64,861],['.sut',50,64,1100],['.zoom',22,20],['.kat',22,20],['#ayarac',22,20],['#ayarlar',30,30],['.ust',22,20,0,860],['.yan',40,50,0,860,'camYan']].map(([q,kenar,kalin,enAz=0,enCok=1e5,ad])=>({el:document.querySelector(q),kenar,kalin,enAz,enCok,isi:0,isikG:0,tuval:ad&&document.getElementById(ad)}));
+const CAMLAR=[['.yan',50,64,861],['.sut',50,64,1100],['.zoom',22,20],['#ayarac',22,20],['#ayarlar',30,30],['.ust',22,20,0,860],['.yan',40,50,0,860,'camYan']].map(([q,kenar,kalin,enAz=0,enCok=1e5,ad])=>({el:document.querySelector(q),kenar,kalin,enAz,enCok,isi:0,isikG:0,tuval:ad&&document.getElementById(ad)}));
 const cam={t:.5,sonuna:0,raf:0,kirli:true,isik:[0,0],hedef:null,alt:null,isikHedef:0,son:0,basili:null,parmak:[0,0]};
 /* Karo renkleri: sayfadaki CSS süzgeçlerinin aynısı (Safari tuvalde süzgeç desteklemediği için elle) */
-const carp=(a,b)=>[0,1,2].map(i=>[0,1,2,3].map(j=>[0,1,2].reduce((t,k)=>t+b[i][k]*a[k][j],j===3?b[i][3]:0)));
-const doy=s=>[[.213+.787*s,.715-.715*s,.072-.072*s,0],[.213-.213*s,.715+.285*s,.072-.072*s,0],[.213-.213*s,.715-.715*s,.072+.928*s,0]],olc=(k,e)=>[[k,0,0,e],[0,k,0,e],[0,0,k,e]];
-const SUZGEC={acik:{sonuk:[doy(.3),olc(.88,.06),olc(1.1,0)].reduce(carp)},koyu:{'gri-Base':olc(.72,0),sonuk:[olc(-1,1),[[-.574,1.43,.144,0],[.426,.43,.144,0],[.426,1.43,-.856,0]],doy(.3),olc(.8,.1),olc(.86,0)].reduce(carp)}};
-const karoBellek=new WeakMap();
-function karo(img,sinif,tema){const m=SUZGEC[tema][sinif];if(!m)return img;const b=karoBellek.get(img);if(b&&b.tema===tema&&b.src===img.src)return b.c;
- const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
- const v=x.getImageData(0,0,c.width,c.height),d=v.data;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];for(let k=0;k<3;k++)d[i+k]=m[k][0]*r+m[k][1]*g+m[k][2]*b+m[k][3]*255}
- x.putImageData(v,0,0);karoBellek.set(img,{tema,src:img.src,c});return c}
 const isaretBellek={};
 function isaretResmi(svg,sec){const kok=getComputedStyle(document.body),h=svg.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(/<path class="sec"[^>]*>(<\/path>)?/,s=>sec?s:'').replace(/var\((--[\w]+)\)/g,(_,a)=>kok.getPropertyValue(a).trim());
  let i=isaretBellek[h];if(!i){i=isaretBellek[h]=new Image();i.onload=()=>camCiz(60);i.src='data:image/svg+xml,'+encodeURIComponent(h)}return i.complete&&i.naturalWidth?i:null}
 const yolSekil=new WeakMap();
 function arkaplan(){            /* sayfadaki harita öğeleri, bir kez okunur */
  const tema=acikMi()?'acik':'koyu',l=[];
- document.querySelectorAll('#map .leaflet-tile-pane>.leaflet-layer').forEach(k=>{const s=['gri-Base','sonuk'].find(x=>k.classList.contains(x));
-  [...k.children].sort((a,b)=>a.style.zIndex-b.style.zIndex).forEach(c=>c.querySelectorAll('.leaflet-tile-loaded').forEach(i=>{if(i.naturalWidth)l.push({r:i.getBoundingClientRect(),a:i.style.opacity===''?1:+i.style.opacity,ciz:(x,r)=>x.drawImage(karo(i,s,tema),r.x,r.y,r.width,r.height)})}))});
+ document.querySelectorAll('#map .leaflet-tile-pane>.leaflet-layer').forEach(k=>{
+  [...k.children].sort((a,b)=>a.style.zIndex-b.style.zIndex).forEach(c=>c.querySelectorAll('.leaflet-tile-loaded').forEach(i=>{if(i.naturalWidth)l.push({r:i.getBoundingClientRect(),a:i.style.opacity===''?1:+i.style.opacity,ciz:(x,r)=>x.drawImage(i,r.x,r.y,r.width,r.height)})}))});
  document.querySelectorAll('#map .leaflet-overlay-pane path').forEach(y=>{const s=getComputedStyle(y);if(s.strokeOpacity==='0')return;const g=y.ownerSVGElement,q=g.getBoundingClientRect(),v=g.viewBox.baseVal,d=y.getAttribute('d');if(!d||!v.width)return;
    l.push({r:y.getBoundingClientRect(),a:1,ciz:x=>{const a=x.globalAlpha,o=q.width/v.width;let b=yolSekil.get(y);if(!b||b.d!==d)yolSekil.set(y,b={d,p:new Path2D(d)});const p=b.p;x.save();x.translate(q.x-v.x*o,q.y-v.y*o);x.scale(o,o);if(s.fill!=='none'){x.globalAlpha=a*s.fillOpacity;x.fillStyle=s.fill;x.fill(p)}if(s.stroke!=='none'){x.globalAlpha=a*s.strokeOpacity;x.strokeStyle=s.stroke;x.lineWidth=parseFloat(s.strokeWidth);x.lineCap=x.lineJoin='round';if(s.strokeDasharray!=='none')x.setLineDash(s.strokeDasharray.split(',').map(parseFloat));x.stroke(p)}x.restore()}})});
  const ink=acik=>acik?'#1d1d1f':'#f5f5f7',A=tema==='acik';
@@ -1323,7 +1287,7 @@ function temaUygula(acik) {
   kok.classList.toggle('acik', acik);
   temaD.setAttribute('aria-checked', acik);
   document.querySelector('meta[name=theme-color]').content = acik ? '#e9e9eb' : '#1c1c1e';
-  if (degisti) { for (const ad in griler) griler[ad].setUrl(griUrl(ad)); camUygula(); }
+  if (degisti) camUygula();
 }
 function temaOku() { var v = null; try { v = localStorage.getItem('yp-tema'); } catch (e) {} temaUygula(v === 'acik'); }
 temaD.addEventListener('click', function () {
